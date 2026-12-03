@@ -5,6 +5,7 @@ import { LineChart } from "@/components/twin/LineChart";
 import { useTwin } from "@/components/twin/TwinProvider";
 import { Card, Skeleton } from "@/components/twin/parts";
 import { IconChart, SENSOR_ICON } from "@/components/ui/Icons";
+import { useLang } from "@/lib/i18n/LangProvider";
 import { DEVICE } from "@/lib/twin/config";
 import { sampleSeries, statusOf } from "@/lib/twin/simulator";
 import type { SensorConfig } from "@/lib/twin/types";
@@ -52,13 +53,14 @@ function stats(s: SensorConfig, pts: Pt[]) {
   };
 }
 
-const timeLabel = (t: number, span: number) =>
+const timeLabel = (t: number, span: number, locale: string) =>
   span > 24 * 3_600_000
-    ? new Date(t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })
-    : new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    ? new Date(t).toLocaleDateString(locale, { weekday: "short", day: "numeric" })
+    : new Date(t).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
 export function AnalyticsView() {
   const { ready, simTime, anomalies, selected, setSelected } = useTwin();
+  const { t, locale } = useLang();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>("24h");
   const [compare, setCompare] = useState<(typeof COMPARE)[number]["id"]>("prev");
   // on recalcule au rythme des mesures (toutes les 5 s simulées), pas à chaque seconde
@@ -97,7 +99,7 @@ export function AnalyticsView() {
     <div className="space-y-6">
       {/* Filtres */}
       <div className="panel flex flex-wrap items-center gap-3 p-3">
-        <div role="group" aria-label="Période" className="flex flex-wrap gap-1 rounded-xl bg-night-2 p-1">
+        <div role="group" aria-label={t("Période")} className="flex flex-wrap gap-1 rounded-xl bg-night-2 p-1">
           {PERIODS.map((p) => (
             <button
               key={p.id}
@@ -105,26 +107,26 @@ export function AnalyticsView() {
               aria-pressed={period === p.id}
               className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${period === p.id ? "bg-sand text-night" : "text-sand-dim hover:text-sand"}`}
             >
-              {p.label}
+              {t(p.label)}
             </button>
           ))}
         </div>
         <label className="flex items-center gap-2 text-sm text-sand-dim">
-          Comparer à
+          {t("Comparer à")}
           <select value={compare} onChange={(e) => setCompare(e.target.value as typeof compare)} className="field">
             {COMPARE.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label}
+                {t(c.label)}
               </option>
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 text-sm text-sand-dim sm:ml-auto">
-          Capteur
+        <label className="flex items-center gap-2 text-sm text-sand-dim sm:ms-auto">
+          {t("Capteur")}
           <select value={selected} onChange={(e) => setSelected(e.target.value)} className="field">
             {DEVICE.sensors.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.label}
+                {t(s.label)}
               </option>
             ))}
           </select>
@@ -133,30 +135,30 @@ export function AnalyticsView() {
 
       {/* KPI de la période */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Moyenne" value={cur.st.avg} s={sensor} sub={delta === null ? "—" : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(sensor.decimals)} ${sensor.unit} vs comparaison`} />
-        <Kpi label="Minimum" value={cur.st.min} s={sensor} sub="sur la période" />
-        <Kpi label="Maximum" value={cur.st.max} s={sensor} sub="sur la période" />
+        <Kpi label={t("Moyenne")} value={cur.st.avg} s={sensor} sub={delta === null ? "—" : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(sensor.decimals)} ${sensor.unit} ${t("vs comparaison")}`} />
+        <Kpi label={t("Minimum")} value={cur.st.min} s={sensor} sub={t("sur la période")} />
+        <Kpi label={t("Maximum")} value={cur.st.max} s={sensor} sub={t("sur la période")} />
         <div className="panel p-4">
-          <p className="eyebrow">Passages hors zone</p>
+          <p className="eyebrow">{t("Passages hors zone")}</p>
           <p className="mt-2 font-mono text-3xl font-semibold tabular-nums">{cur.st.crossings}</p>
           <p className="mt-1 text-xs text-sand-mute">
-            {cur.cmpSt ? `${cur.cmpSt.crossings} sur la période comparée` : "dépassements de seuil"}
+            {cur.cmpSt ? t("{n} sur la période comparée", { n: cur.cmpSt.crossings }) : t("dépassements de seuil")}
           </p>
         </div>
       </div>
 
       {/* Courbe + comparaison */}
       <Card
-        title={`Évolution — ${sensor.label} sur ${PERIODS.find((p) => p.id === period)!.label}`}
+        title={t("Évolution — {sensor} sur {period}", { sensor: t(sensor.label), period: t(PERIODS.find((p) => p.id === period)!.label) })}
         icon={<IconChart />}
         action={
           <div className="flex items-center gap-4 text-xs text-sand-dim">
             <span className="flex items-center gap-1.5">
-              <span className="h-0.5 w-5 rounded" style={{ background: sensor.color }} /> Période actuelle
+              <span className="h-0.5 w-5 rounded" style={{ background: sensor.color }} /> {t("Période actuelle")}
             </span>
             {compare !== "none" && (
               <span className="flex items-center gap-1.5">
-                <span className="h-0 w-5 border-t-2 border-dashed border-sand-dim" /> {COMPARE.find((c) => c.id === compare)!.label}
+                <span className="h-0 w-5 border-t-2 border-dashed border-sand-dim" /> {t(COMPARE.find((c) => c.id === compare)!.label)}
               </span>
             )}
           </div>
@@ -167,13 +169,13 @@ export function AnalyticsView() {
           points={cur.pts}
           compare={cur.cmp ?? undefined}
           height={280}
-          xLabels={[timeLabel(data.from, span), timeLabel(data.end, span)]}
+          xLabels={[timeLabel(data.from, span, locale), timeLabel(data.end, span, locale)]}
         />
-        <p className="mt-3 text-xs text-sand-mute">Seuils : {thresholdText(sensor)}</p>
+        <p className="mt-3 text-xs text-sand-mute">{t("Seuils : {text}", { text: thresholdText(sensor, t) })}</p>
       </Card>
 
       {/* Répartition du temps par zone, pour chaque capteur */}
-      <Card title="Temps passé dans chaque zone" icon={<IconChart />}>
+      <Card title={t("Temps passé dans chaque zone")} icon={<IconChart />}>
         <div className="space-y-4">
           {data.all.map(({ s, st }) => {
             const Icon = SENSOR_ICON[s.id];
@@ -181,13 +183,13 @@ export function AnalyticsView() {
               <button
                 key={s.id}
                 onClick={() => setSelected(s.id)}
-                className={`grid w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-night-2 sm:grid-cols-[190px_1fr_190px] ${s.id === selected ? "bg-night-2" : ""}`}
+                className={`grid w-full items-center gap-3 rounded-xl p-2 text-start transition hover:bg-night-2 sm:grid-cols-[190px_1fr_190px] ${s.id === selected ? "bg-night-2" : ""}`}
               >
                 <span className="flex items-center gap-2 text-sm font-semibold">
                   <span style={{ color: s.color }}>{Icon && <Icon />}</span>
-                  {s.label}
+                  {t(s.label)}
                 </span>
-                <span className="flex h-3 overflow-hidden rounded-full bg-night-2" aria-label={`${s.label} : ${Math.round((st.zones.ok / st.total) * 100)} % du temps en zone normale`}>
+                <span className="flex h-3 overflow-hidden rounded-full bg-night-2" aria-label={t("{sensor} : {pct} % du temps en zone normale", { sensor: t(s.label), pct: Math.round((st.zones.ok / st.total) * 100) })}>
                   {(["ok", "warn", "crit", "offline"] as const).map((z) =>
                     st.zones[z] ? (
                       <span key={z} className={`${STATUS_UI[z].dot} h-full transition-all duration-500`} style={{ width: `${(st.zones[z] / st.total) * 100}%` }} />
@@ -195,7 +197,7 @@ export function AnalyticsView() {
                   )}
                 </span>
                 <span className="font-mono text-xs text-sand-dim">
-                  moy. {fmt(s, st.avg)} {s.unit} · {Math.round((st.zones.ok / st.total) * 100)} % normal
+                  {t("moy. {avg} {unit} · {pct} % normal", { avg: fmt(s, st.avg), unit: s.unit, pct: Math.round((st.zones.ok / st.total) * 100) })}
                 </span>
               </button>
             );
@@ -204,7 +206,7 @@ export function AnalyticsView() {
         <div className="mt-4 flex flex-wrap gap-4 text-xs text-sand-mute">
           {(["ok", "warn", "crit", "offline"] as const).map((z) => (
             <span key={z} className="flex items-center gap-1.5">
-              <span className={`h-2.5 w-2.5 rounded-sm ${STATUS_UI[z].dot}`} /> {STATUS_UI[z].label}
+              <span className={`h-2.5 w-2.5 rounded-sm ${STATUS_UI[z].dot}`} /> {t(STATUS_UI[z].label)}
             </span>
           ))}
         </div>
@@ -220,7 +222,8 @@ function Kpi({ label, value, s, sub }: { label: string; value: number | null; s:
       <p className="eyebrow">{label}</p>
       <p className={`mt-2 font-mono text-3xl font-semibold tabular-nums ${st === "ok" ? "" : STATUS_UI[st].text}`}>
         {fmt(s, value)}
-        <span className="ml-1 text-sm font-normal text-sand-mute">{s.unit}</span>
+        <span className="ms-1 text-sm font-normal text-sand-mute">{s.unit}</span>
+
       </p>
       <p className="mt-1 text-xs text-sand-mute">{sub}</p>
     </div>

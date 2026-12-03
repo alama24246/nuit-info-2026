@@ -1,6 +1,7 @@
 // Télé-assistance vie (sujet 2) : « vérifier qu'il est toujours aussi actif, conscient,
 // réagit toujours aussi promptement ». Logique pure, partagée par la page et l'API du QG.
 
+import { tFr, type T } from "@/lib/i18n/core";
 import type { Status } from "@/lib/twin/types";
 
 /** Temps de réaction de référence par défaut (ms) tant que l'explorateur n'a pas fait de test. */
@@ -33,7 +34,7 @@ export interface Assessment {
 
 export const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : MISS_AFTER);
 
-export function assess(r: TestResult): Assessment {
+export function assess(r: TestResult, t: T = tFr): Assessment {
   const m = mean(r.times);
   const ratio = m / r.baseline;
   const reasons: string[] = [];
@@ -41,23 +42,24 @@ export function assess(r: TestResult): Assessment {
 
   const slow = Math.max(0, ratio - 1) * 120;
   score -= slow;
-  if (ratio >= 1.2) reasons.push(`Réflexes ${Math.round((ratio - 1) * 100)} % plus lents que d'habitude`);
+  if (ratio >= 1.2) reasons.push(t("Réflexes {pct} % plus lents que d'habitude", { pct: Math.round((ratio - 1) * 100) }));
   score -= r.errors * 15;
-  if (r.errors) reasons.push(`${r.errors} erreur${r.errors > 1 ? "s" : ""} d'attention`);
+  if (r.errors) reasons.push(t(r.errors > 1 ? "{n} erreurs d'attention" : "{n} erreur d'attention", { n: r.errors }));
 
   const penalty = { ok: 0, warn: 1, crit: 2, offline: 0 } as const;
   if (r.body) {
     score -= [0, 10, 25][penalty[r.body]];
-    if (r.body === "warn" || r.body === "crit") reasons.push("Température corporelle élevée");
+    if (r.body === "warn" || r.body === "crit") reasons.push(t("Température corporelle élevée"));
   }
   if (r.heart) {
     score -= [0, 5, 15][penalty[r.heart]];
-    if (r.heart === "warn" || r.heart === "crit") reasons.push("Rythme cardiaque élevé");
+    if (r.heart === "warn" || r.heart === "crit") reasons.push(t("Rythme cardiaque élevé"));
   }
 
   score = Math.round(Math.max(0, Math.min(100, score)));
   const level: Level = score >= 75 ? "ok" : score >= 50 ? "warn" : "crit";
-  if (!reasons.length) reasons.push("Réflexes et attention normaux");
+  if (!reasons.length) reasons.push(t("Réflexes et attention normaux"));
+
   return { mean: Math.round(m), ratio, score, level, reasons };
 }
 

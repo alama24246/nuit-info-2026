@@ -2,6 +2,7 @@
 // Logique pure, sans React : la liste du paquetage est CALCULÉE selon la sortie
 // (durée, difficulté, à pied ou avec le robot QrX16) et la chaleur mesurée par le bracelet.
 
+import { tFr, type T } from "@/lib/i18n/core";
 import type { Status } from "@/lib/twin/types";
 
 export type Mode = "pied" | "robot";
@@ -31,7 +32,8 @@ export const DURATIONS: { h: number; label: string; sub: string }[] = [
 
 export const DIFFICULTIES: { id: Difficulty; label: string; sub: string; factor: number }[] = [
   { id: "facile", label: "Facile", sub: "piste connue", factor: 1 },
-  { id: "moyenne", label: "Moyenne", sub: "dunes", factor: 1.2 },
+  { id: "moyenne", label: "Modérée", sub: "dunes", factor: 1.2 },
+
   { id: "extreme", label: "Extrême", sub: "hors piste", factor: 1.45 },
 ];
 
@@ -84,7 +86,7 @@ export function waterLitres(plan: Plan, airTemp: number) {
 /** La sortie dure plus d'une journée : il faut pouvoir recharger sur place. */
 export const needsRecharge = (plan: Plan) => plan.durationH > 24;
 
-export function buildItems(plan: Plan, airTemp: number): Item[] {
+export function buildItems(plan: Plan, airTemp: number, t: T = tFr): Item[] {
   const h = plan.durationH;
   const long = needsRecharge(plan);
   const hard = plan.difficulty !== "facile";
@@ -96,42 +98,42 @@ export function buildItems(plan: Plan, airTemp: number): Item[] {
   // Eau et vivres
   add({
     id: "eau",
-    label: "Eau potable",
+    label: t("Eau potable"),
     category: "eau",
     qty: `${litres} L`,
     weightKg: litres,
-    why: `${perDay} L par jour à ${Math.round(airTemp)} °C, effort ${plan.difficulty === "extreme" ? "extrême" : plan.difficulty}`,
+    why: t("{perDay} L par jour à {temp} °C, effort {effort}", { perDay, temp: Math.round(airTemp), effort: t(DIFFICULTIES.find((d) => d.id === plan.difficulty)!.label).toLowerCase() }),
   });
-  add({ id: "electrolytes", label: "Sels de réhydratation", category: "eau", qty: `${Math.ceil(litres / 2)} sachets`, weightKg: 0.1, why: "Compenser le sel perdu en transpirant" });
-  add({ id: "rations", label: "Rations lyophilisées", category: "eau", qty: `${meals} repas`, weightKg: meals * 0.35, why: "3 repas par jour de sortie" }, h >= 10);
-  add({ id: "barres", label: "Barres énergétiques", category: "eau", qty: `${Math.max(2, Math.ceil(h / 4))}`, weightKg: 0.2, why: "Collation toutes les 4 heures" });
-  add({ id: "filtre", label: "Filtre à eau", category: "eau", weightKg: 0.3, why: "Si la réserve d'eau est perdue ou percée" }, long);
+  add({ id: "electrolytes", label: t("Sels de réhydratation"), category: "eau", qty: t("{n} sachets", { n: Math.ceil(litres / 2) }), weightKg: 0.1, why: t("Compenser le sel perdu en transpirant") });
+  add({ id: "rations", label: t("Rations lyophilisées"), category: "eau", qty: t("{n} repas", { n: meals }), weightKg: meals * 0.35, why: t("3 repas par jour de sortie") }, h >= 10);
+  add({ id: "barres", label: t("Barres énergétiques"), category: "eau", qty: `${Math.max(2, Math.ceil(h / 4))}`, weightKg: 0.2, why: t("Collation toutes les 4 heures") });
+  add({ id: "filtre", label: t("Filtre à eau"), category: "eau", weightKg: 0.3, why: t("Si la réserve d'eau est perdue ou percée") }, long);
 
   // Communication
-  add({ id: "radio", label: "Radio VHF", category: "comm", weightKg: 0.4, why: "Contact avec le camp", device: { battery: 34, drainPerH: 1.2, connector: "USB-C" } });
-  add({ id: "satphone", label: "Téléphone satellite", category: "comm", weightKg: 0.3, why: "Appel au QG hors de portée radio", device: { battery: 78, drainPerH: 1.5, connector: "USB-C" } }, h >= 10 || plan.difficulty === "extreme");
-  add({ id: "balise", label: "Balise SOS GPS", category: "comm", weightKg: 0.15, why: "Position envoyée aux secours en un bouton", device: { battery: 92, drainPerH: 0.3, connector: "micro-USB" } });
-  add({ id: "kuiseb", label: "Bracelet KUISEB", category: "comm", weightKg: 0.05, why: "Surveillance du corps et alertes", device: { battery: 64, drainPerH: 1, connector: "USB-C" } });
+  add({ id: "radio", label: t("Radio VHF"), category: "comm", weightKg: 0.4, why: t("Contact avec le camp"), device: { battery: 34, drainPerH: 1.2, connector: "USB-C" } });
+  add({ id: "satphone", label: t("Téléphone satellite"), category: "comm", weightKg: 0.3, why: t("Appel au QG hors de portée radio"), device: { battery: 78, drainPerH: 1.5, connector: "USB-C" } }, h >= 10 || plan.difficulty === "extreme");
+  add({ id: "balise", label: t("Balise SOS GPS"), category: "comm", weightKg: 0.15, why: t("Position envoyée aux secours en un bouton"), device: { battery: 92, drainPerH: 0.3, connector: "micro-USB" } });
+  add({ id: "kuiseb", label: t("Bracelet KUISEB"), category: "comm", weightKg: 0.05, why: t("Surveillance du corps et alertes"), device: { battery: 64, drainPerH: 1, connector: "USB-C" } });
 
   // Sécurité
-  add({ id: "carte", label: "Carte et boussole", category: "secu", weightKg: 0.2, why: "Se repérer si le GPS tombe en panne" });
-  add({ id: "frontale", label: "Lampe frontale", category: "secu", weightKg: 0.1, why: "Marcher de nuit, quand il fait moins chaud", device: { battery: 55, drainPerH: 2.5, connector: "USB-C" } }, h >= 10);
-  add({ id: "couverture", label: "Couverture de survie", category: "secu", weightKg: 0.06, why: "Ombre le jour, chaleur la nuit" });
-  add({ id: "fusees", label: "Fusées de détresse", category: "secu", qty: "3", weightKg: 0.3, why: "Être vu par l'hélicoptère" }, h >= 10 || plan.difficulty === "extreme");
-  add({ id: "corde", label: "Corde 20 m", category: "secu", weightKg: 1.2, why: "Passages difficiles, tirer le robot" }, hard);
-  add({ id: "bivouac", label: "Tente légère et duvet", category: "secu", weightKg: 2.5, why: "Nuits dans le désert (jusqu'à 5 °C)" }, h >= 48);
+  add({ id: "carte", label: t("Carte et boussole"), category: "secu", weightKg: 0.2, why: t("Se repérer si le GPS tombe en panne") });
+  add({ id: "frontale", label: t("Lampe frontale"), category: "secu", weightKg: 0.1, why: t("Marcher de nuit, quand il fait moins chaud"), device: { battery: 55, drainPerH: 2.5, connector: "USB-C" } }, h >= 10);
+  add({ id: "couverture", label: t("Couverture de survie"), category: "secu", weightKg: 0.06, why: t("Ombre le jour, chaleur la nuit") });
+  add({ id: "fusees", label: t("Fusées de détresse"), category: "secu", qty: t("3"), weightKg: 0.3, why: t("Être vu par l'hélicoptère") }, h >= 10 || plan.difficulty === "extreme");
+  add({ id: "corde", label: t("Corde 20 m"), category: "secu", weightKg: 1.2, why: t("Passages difficiles, tirer le robot") }, hard);
+  add({ id: "bivouac", label: t("Tente légère et duvet"), category: "secu", weightKg: 2.5, why: t("Nuits dans le désert (jusqu'à 5 °C)") }, h >= 48);
 
   // Santé
-  add({ id: "trousse", label: "Trousse de secours", category: "sante", weightKg: 0.5, why: "Blessures, ampoules, brûlures" });
-  add({ id: "antivenin", label: "Kit anti-venin", category: "sante", weightKg: 0.1, why: "Serpents détectés autour du camp (CH2019)" });
-  add({ id: "solaire", label: "Chapeau, lunettes, crème solaire", category: "sante", weightKg: 0.3, why: "Soleil et sable" });
+  add({ id: "trousse", label: t("Trousse de secours"), category: "sante", weightKg: 0.5, why: t("Blessures, ampoules, brûlures") });
+  add({ id: "antivenin", label: t("Kit anti-venin"), category: "sante", weightKg: 0.1, why: t("Serpents détectés autour du camp (CH2019)") });
+  add({ id: "solaire", label: t("Chapeau, lunettes, crème solaire"), category: "sante", weightKg: 0.3, why: t("Soleil et sable") });
 
   // Énergie et connectique
-  add({ id: "powerbank", label: "Batterie externe 20 000 mAh", category: "tech", weightKg: 0.45, why: "Recharger les appareils chaque soir" }, long);
-  add({ id: "panneau", label: "Panneau solaire pliable", category: "tech", weightKg: 0.6, why: "Recharger la batterie externe le jour" }, long);
-  add({ id: "cable-usbc", label: "Câble USB-C", category: "tech", weightKg: 0.05, why: "Recharge radio, téléphone, bracelet, lampe", cable: "USB-C" }, long);
-  add({ id: "cable-micro", label: "Câble micro-USB", category: "tech", weightKg: 0.05, why: "Recharge de la balise SOS", cable: "micro-USB" }, long);
-  add({ id: "qrx16", label: "Robot QrX16", category: "tech", weightKg: 0, why: "Porte la charge, ramène au camp en cas de malaise", device: { battery: 81, drainPerH: 0.9, connector: "USB-C" } }, plan.mode === "robot");
+  add({ id: "powerbank", label: t("Batterie externe 20 000 mAh"), category: "tech", weightKg: 0.45, why: t("Recharger les appareils chaque soir") }, long);
+  add({ id: "panneau", label: t("Panneau solaire pliable"), category: "tech", weightKg: 0.6, why: t("Recharger la batterie externe le jour") }, long);
+  add({ id: "cable-usbc", label: t("Câble USB-C"), category: "tech", weightKg: 0.05, why: t("Recharge radio, téléphone, bracelet, lampe"), cable: "USB-C" }, long);
+  add({ id: "cable-micro", label: t("Câble micro-USB"), category: "tech", weightKg: 0.05, why: t("Recharge de la balise SOS"), cable: "micro-USB" }, long);
+  add({ id: "qrx16", label: t("Robot QrX16"), category: "tech", weightKg: 0, why: t("Porte la charge, ramène au camp en cas de malaise"), device: { battery: 81, drainPerH: 0.9, connector: "USB-C" } }, plan.mode === "robot");
 
   return items;
 }
@@ -165,19 +167,20 @@ export function evaluate(
   presence: Record<string, Presence>,
   battery: Record<string, number>,
   cond: Conditions,
+  t: T = tFr,
 ) {
   const issues: Issue[] = [];
 
   // 1. conditions du moment (bracelet KUISEB)
-  if (cond.global === "crit") issues.push({ level: "crit", text: "Le bracelet signale un DANGER en ce moment : reporte ton départ." });
-  else if (cond.global === "warn") issues.push({ level: "warn", text: "Le bracelet signale une vigilance : pars plus tard ou choisis une sortie plus courte." });
+  if (cond.global === "crit") issues.push({ level: "crit", text: t("Le bracelet signale un DANGER en ce moment : reporte ton départ.") });
+  else if (cond.global === "warn") issues.push({ level: "warn", text: t("Le bracelet signale une vigilance : pars plus tard ou choisis une sortie plus courte.") });
 
   // 2. présence dans le sac
   for (const it of items) {
     // les câbles sont signalés par le contrôle de connectique (point 4)
     if (it.id === "qrx16" || (it.cable && needsRecharge(plan))) continue;
     const p = presence[it.id] ?? "unknown";
-    if (p === "missing") issues.push({ level: "crit", text: `${it.label} : absent du paquetage.`, itemId: it.id });
+    if (p === "missing") issues.push({ level: "crit", text: t("{item} : absent du paquetage.", { item: it.label }), itemId: it.id });
   }
 
   // 3. état des appareils : batterie suffisante pour la durée de la sortie ?
@@ -189,7 +192,7 @@ export function evaluate(
     if (autonomy < need)
       issues.push({
         level: "crit",
-        text: `${it.label} : ${Math.floor(autonomy)} h d'autonomie pour ${Math.ceil(need)} h nécessaires. Recharge avant de partir.`,
+        text: t("{item} : {have} h d'autonomie pour {need} h nécessaires. Recharge avant de partir.", { item: it.label, have: Math.floor(autonomy), need: Math.ceil(need) }),
         itemId: it.id,
       });
   }
@@ -199,20 +202,20 @@ export function evaluate(
     for (const c of connectors(items)) {
       const cable = items.find((i) => i.cable === c.connector);
       if (cable && presence[cable.id] === "missing")
-        issues.push({ level: "crit", text: `Connectique : ${c.devices.join(", ")} se recharge en ${c.connector}, câble absent.`, itemId: cable.id });
+        issues.push({ level: "crit", text: t("Connectique : {devices} se recharge en {connector}, câble absent.", { devices: c.devices.join(", "), connector: c.connector }), itemId: cable.id });
     }
   }
 
   // 5. poids
   const weight = totalWeight(items);
   if (plan.mode === "pied" && weight > BACKPACK_MAX_KG)
-    issues.push({ level: "warn", text: `Sac de ${weight.toFixed(1)} kg à pied (conseillé : ${BACKPACK_MAX_KG} kg max). Prends le robot QrX16.` });
+    issues.push({ level: "warn", text: t("Sac de {w} kg à pied (conseillé : {max} kg max). Prends le robot QrX16.", { w: weight.toFixed(1), max: BACKPACK_MAX_KG }) });
   if (plan.mode === "robot" && weight > ROBOT_MAX_KG)
-    issues.push({ level: "crit", text: `Charge de ${weight.toFixed(1)} kg : trop lourd pour QrX16 (${ROBOT_MAX_KG} kg max).` });
+    issues.push({ level: "crit", text: t("Charge de {w} kg : trop lourd pour QrX16 ({max} kg max).", { w: weight.toFixed(1), max: ROBOT_MAX_KG }) });
 
   // 6. vent fort pendant une longue sortie
   if (cond.wind && cond.wind.status !== "ok" && plan.durationH >= 10 && cond.global !== "crit")
-    issues.push({ level: "warn", text: "Vent fort : risque de tempête de sable, garde les lunettes et la carte à portée de main." });
+    issues.push({ level: "warn", text: t("Vent fort : risque de tempête de sable, garde les lunettes et la carte à portée de main.") });
 
   const toCheck = items.filter((i) => i.id !== "qrx16");
   const checked = toCheck.filter((i) => presence[i.id] === "present").length;
@@ -237,6 +240,6 @@ export function connectors(items: Item[]) {
   return [...map].map(([connector, devices]) => ({ connector, devices }));
 }
 
-export function durationLabel(h: number) {
-  return h < 24 ? `${h} h` : `${h / 24} jours`;
+export function durationLabel(h: number, t: T = tFr) {
+  return h < 24 ? `${h} h` : t("{n} jours", { n: h / 24 });
 }

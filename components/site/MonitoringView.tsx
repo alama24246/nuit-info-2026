@@ -13,9 +13,11 @@ import {
   WhenReady,
 } from "@/components/twin/parts";
 import { IconPulse } from "@/components/ui/Icons";
+import { useLang } from "@/lib/i18n/LangProvider";
 
 export function MonitoringView() {
   const { log } = useTwin();
+  const { t } = useLang();
   return (
     <div className="space-y-6">
       <AlertBanner />
@@ -40,7 +42,8 @@ export function MonitoringView() {
           </div>
         </div>
       </WhenReady>
-      <Card title="Journal en direct" icon={<IconPulse />}>
+      <Card title={t("Journal en direct")}
+ icon={<IconPulse />}>
         <EventList entries={log} limit={12} />
       </Card>
     </div>

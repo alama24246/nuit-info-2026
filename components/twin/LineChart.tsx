@@ -1,4 +1,5 @@
 // Graphique SVG maison : aucune dépendance, léger (bon pour l'éco-conception).
+import { useLang } from "@/lib/i18n/LangProvider";
 import type { SensorConfig } from "@/lib/twin/types";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function LineChart({ sensor, points, height = 220, compact = false, compare, xLabels }: Props) {
+  const { t } = useLang();
   const W = 600;
   const H = height;
   const pad = compact ? 2 : 32;
@@ -71,11 +73,14 @@ export function LineChart({ sensor, points, height = 220, compact = false, compa
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
+      style={{ direction: "ltr" }}
       className="h-auto w-full overflow-visible"
       role="img"
-      aria-label={`Courbe ${sensor.label}, dernière valeur ${
-        vals.length ? fmt(vals[vals.length - 1]) : "inconnue"
-      } ${sensor.unit}`}
+      aria-label={t("Courbe {sensor}, dernière valeur {value} {unit}", {
+        sensor: t(sensor.label),
+        value: vals.length ? fmt(vals[vals.length - 1]) : t("inconnue"),
+        unit: sensor.unit,
+      })}
     >
       {!compact && (
         <>
@@ -90,8 +95,9 @@ export function LineChart({ sensor, points, height = 220, compact = false, compa
               </g>
             );
           })}
-          {th && thLine(th.warn, "var(--color-warn)", "alerte")}
-          {th && thLine(th.crit, "var(--color-crit)", "critique")}
+          {th && thLine(th.warn, "var(--color-warn)", t("alerte"))}
+          {th && thLine(th.crit, "var(--color-crit)", t("critique"))}
+
         </>
       )}
       <defs>

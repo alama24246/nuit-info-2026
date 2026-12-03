@@ -29,6 +29,7 @@ import {
   type Plan,
   type Presence,
 } from "@/lib/sortie/checklist";
+import { useLang } from "@/lib/i18n/LangProvider";
 import type { Status } from "@/lib/twin/types";
 
 const STORE = "namib-sortie-v1";
@@ -59,10 +60,11 @@ const VERDICT = {
 // heure réelle, lue seulement dans les gestionnaires de clic
 const clock = () => Date.now();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const hhmm = (t: number) => new Date(t).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+const hhmm = (t: number, locale: string) => new Date(t).toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
 
 export function SortieView() {
   const { last } = useTwin();
+  const { t } = useLang();
   const [plan, setPlan] = useState<Plan>(DEFAULT_PLAN);
   const [presence, setPresence] = useState<Record<string, Presence>>({});
   const [battery, setBattery] = useState<Record<string, number>>({});
@@ -112,10 +114,10 @@ export function SortieView() {
 
   const airTemp = cond.air?.value ?? 40;
   // la quantité d'eau suit la température arrondie au degré : la liste ne bouge pas à chaque mesure
-  const items = useMemo(() => buildItems(plan, Math.round(airTemp)), [plan, airTemp]);
-  const result = evaluate(plan, items, presence, battery, cond);
+  const items = useMemo(() => buildItems(plan, Math.round(airTemp), t), [plan, airTemp, t]);
+  const result = evaluate(plan, items, presence, battery, cond, t);
   const v = VERDICT[result.verdict];
-  const activeTrip = trips.find((t) => !t.returnedAt);
+  const activeTrip = trips.find((trip) => !trip.returnedAt);
 
   const setP = (id: string, p: Presence) => setPresence((s) => ({ ...s, [id]: p }));
 
@@ -179,18 +181,18 @@ export function SortieView() {
     <div className="space-y-6">
       <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
         {/* ----- choix de la sortie ----- */}
-        <Card title="Ma sortie">
+        <Card title={t("Ma sortie")}>
           <div className="space-y-5">
-            <Segment label="Déplacement" value={plan.mode} options={MODES.map((m) => ({ id: m.id, label: m.label, sub: m.sub }))} onChange={(mode) => setPlan({ ...plan, mode })} />
-            <Segment label="Durée" value={plan.durationH} options={DURATIONS.map((d) => ({ id: d.h, label: d.label, sub: d.sub }))} onChange={(durationH) => setPlan({ ...plan, durationH })} />
-            <Segment label="Difficulté" value={plan.difficulty} options={DIFFICULTIES.map((d) => ({ id: d.id, label: d.label, sub: d.sub }))} onChange={(difficulty) => setPlan({ ...plan, difficulty })} />
+            <Segment label={t("Déplacement")} value={plan.mode} options={MODES.map((m) => ({ id: m.id, label: t(m.label), sub: t(m.sub) }))} onChange={(mode) => setPlan({ ...plan, mode })} />
+            <Segment label={t("Durée")} value={plan.durationH} options={DURATIONS.map((d) => ({ id: d.h, label: t(d.label), sub: t(d.sub) }))} onChange={(durationH) => setPlan({ ...plan, durationH })} />
+            <Segment label={t("Difficulté")} value={plan.difficulty} options={DIFFICULTIES.map((d) => ({ id: d.id, label: t(d.label), sub: t(d.sub) }))} onChange={(difficulty) => setPlan({ ...plan, difficulty })} />
             <div className="grid grid-cols-3 gap-2 border-t border-line/60 pt-4">
-              <Cond label="Air" value={cond.air && `${cond.air.value.toFixed(1)} °C`} status={cond.air?.status} />
-              <Cond label="Vent" value={cond.wind && `${Math.round(cond.wind.value)} km/h`} status={cond.wind?.status} />
-              <Cond label="Corps" value={cond.body && `${cond.body.value.toFixed(1)} °C`} status={cond.body?.status} />
+              <Cond label={t("Air")} value={cond.air && `${cond.air.value.toFixed(1)} °C`} status={cond.air?.status} />
+              <Cond label={t("Vent")} value={cond.wind && `${Math.round(cond.wind.value)} km/h`} status={cond.wind?.status} />
+              <Cond label={t("Corps")} value={cond.body && `${cond.body.value.toFixed(1)} °C`} status={cond.body?.status} />
             </div>
             <p className="text-xs text-sand-mute">
-              Mesures en direct du bracelet KUISEB : la quantité d&apos;eau et le verdict s&apos;adaptent à la chaleur et au vent.
+              {t("Mesures en direct du bracelet KUISEB : la quantité d'eau et le verdict s'adaptent à la chaleur et au vent.")}
             </p>
           </div>
         </Card>
@@ -198,13 +200,13 @@ export function SortieView() {
         {/* ----- verdict ----- */}
         <section className={`panel order-first flex flex-col border-2 p-6 sm:p-8 xl:order-none ${v.ring}`} aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="eyebrow">Verdict de départ</p>
+            <p className="eyebrow">{t("Verdict de départ")}</p>
             <p className="font-mono text-xs text-sand-mute">
-              {result.checked}/{result.total} OBJETS · {result.weight.toFixed(1)} KG
+              {t("{n}/{total} OBJETS · {w} KG", { n: result.checked, total: result.total, w: result.weight.toFixed(1) })}
             </p>
           </div>
-          <p className={`mt-3 font-display text-5xl leading-none font-bold tracking-tight sm:text-6xl ${v.tone}`}>{v.title}</p>
-          <p className="mt-3 text-sand-dim">{v.text}</p>
+          <p className={`mt-3 font-display text-5xl leading-none font-bold tracking-tight sm:text-6xl ${v.tone}`}>{t(v.title)}</p>
+          <p className="mt-3 text-sand-dim">{t(v.text)}</p>
 
           <div className="mt-4 h-2 overflow-hidden rounded-full bg-night-2" aria-hidden>
             <div className="h-full rounded-full bg-ember transition-all duration-300" style={{ width: `${(result.checked / Math.max(1, result.total)) * 100}%` }} />
@@ -229,18 +231,18 @@ export function SortieView() {
 
           <div className="mt-auto flex flex-wrap gap-2 pt-6">
             <button onClick={scan} disabled={!!scanning} className="btn btn-ember disabled:opacity-60">
-              <IconSignal /> {scanning ? "Scan en cours…" : "Scanner le paquetage"}
+              <IconSignal /> {scanning ? t("Scan en cours…") : t("Scanner le paquetage")}
             </button>
             <button
               onClick={depart}
               disabled={result.verdict === "nogo" || result.verdict === "todo" || !!activeTrip}
               className="btn disabled:opacity-40"
-              title={activeTrip ? "Une sortie est déjà en cours" : undefined}
+              title={activeTrip ? t("Une sortie est déjà en cours") : undefined}
             >
-              <IconCheck /> Valider le départ
+              <IconCheck /> {t("Valider le départ")}
             </button>
             <button onClick={reset} className="btn">
-              <IconReset /> Recommencer
+              <IconReset /> {t("Recommencer")}
             </button>
           </div>
         </section>
@@ -248,14 +250,14 @@ export function SortieView() {
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         {/* ----- le paquetage ----- */}
-        <Card title={`Paquetage · ${durationLabel(plan.durationH)}`}>
+        <Card title={`${t("Paquetage")} · ${durationLabel(plan.durationH, t)}`}>
           <p className="mb-4 text-sm text-sand-mute">
-            Chaque objet porte une puce RFID : le scan vérifie qu&apos;il est dans le sac. Touche un objet pour le cocher à la main.
+            {t("Chaque objet porte une puce RFID : le scan vérifie qu'il est dans le sac. Touche un objet pour le cocher à la main.")}
           </p>
           <div className="space-y-6">
             {grouped.map(({ c, list }) => (
               <div key={c}>
-                <h3 className="eyebrow mb-2 !text-ember">{CATEGORIES[c]}</h3>
+                <h3 className="eyebrow mb-2 !text-ember">{t(CATEGORIES[c])}</h3>
                 <ul className="divide-y divide-line/50">
                   {list.map((it) => (
                     <ItemRow
@@ -279,11 +281,11 @@ export function SortieView() {
         <div className="space-y-6">
           <TripCard trips={trips} active={activeTrip} now={now} onReturn={comeBack} />
 
-          <Card title="Poids">
+          <Card title={t("Poids")}>
             <Weight weight={result.weight} mode={plan.mode} />
           </Card>
 
-          <Card title="Connectique">
+          <Card title={t("Connectique")}>
             {needsRecharge(plan) ? (
               <ul className="space-y-3 text-sm">
                 {connectors(items).map((c) => {
@@ -294,8 +296,8 @@ export function SortieView() {
                       <PresenceDot p={p} />
                       <div>
                         <p className="font-semibold">
-                          Câble {c.connector}{" "}
-                          <span className="font-normal text-sand-mute">{p === "present" ? "dans le sac" : p === "missing" ? "absent" : "à vérifier"}</span>
+                          {t("Câble {c}", { c: c.connector })}{" "}
+                          <span className="font-normal text-sand-mute">{p === "present" ? t("dans le sac") : p === "missing" ? t("absent") : t("à vérifier")}</span>
                         </p>
                         <p className="text-xs text-sand-mute">{c.devices.join(" · ")}</p>
                       </div>
@@ -304,7 +306,7 @@ export function SortieView() {
                 })}
               </ul>
             ) : (
-              <p className="text-sm text-sand-mute">Sortie de moins de 24 h : pas de recharge prévue, les batteries doivent tenir toute la sortie.</p>
+              <p className="text-sm text-sand-mute">{t("Sortie de moins de 24 h : pas de recharge prévue, les batteries doivent tenir toute la sortie.")}</p>
             )}
           </Card>
         </div>
@@ -338,7 +340,7 @@ function Segment<T extends string | number>({
               role="radio"
               aria-checked={on}
               onClick={() => onChange(o.id)}
-              className={`rounded-xl border px-3 py-2 text-left transition ${on ? "border-ember bg-ember/10" : "border-line hover:border-sand-mute"}`}
+              className={`rounded-xl border px-3 py-2 text-start transition ${on ? "border-ember bg-ember/10" : "border-line hover:border-sand-mute"}`}
             >
               <span className={`block font-display font-semibold ${on ? "text-ember" : ""}`}>{o.label}</span>
               <span className="block text-xs text-sand-mute">{o.sub}</span>
@@ -390,6 +392,7 @@ function ItemRow({
   onToggle: () => void;
   onCharge: () => void;
 }) {
+  const { t } = useLang();
   const isRobot = item.id === "qrx16";
   const dev = item.device;
   const autonomy = dev && battery !== undefined ? battery / dev.drainPerH : 0;
@@ -404,7 +407,7 @@ function ItemRow({
             <IconSignal />
           </span>
         ) : (
-          <button onClick={onToggle} aria-label={`${item.label} : ${presence === "present" ? "présent" : presence === "missing" ? "absent" : "non vérifié"}`}>
+          <button onClick={onToggle} aria-label={`${item.label} : ${presence === "present" ? t("présent") : presence === "missing" ? t("absent") : t("non vérifié")}`}>
             <PresenceDot p={presence} busy={scanning} />
           </button>
         )}
@@ -416,7 +419,7 @@ function ItemRow({
             {item.weightKg > 0 && <span className="font-mono text-xs text-sand-mute">{item.weightKg.toFixed(item.weightKg < 1 ? 2 : 1)} kg</span>}
           </div>
           <p className="text-xs text-sand-mute">
-            {presence === "missing" && !isRobot ? "Non détecté par le scan : ajoute-le au sac puis coche-le. " : ""}
+            {presence === "missing" && !isRobot ? t("Non détecté par le scan : ajoute-le au sac puis coche-le.") + " " : ""}
             {item.why}
           </p>
 
@@ -434,7 +437,7 @@ function ItemRow({
               <span className="font-mono text-[0.68rem] text-sand-mute">{dev.connector}</span>
               {!enough && (
                 <button onClick={onCharge} disabled={charging} className="btn px-2.5 py-1 text-xs disabled:opacity-60">
-                  {charging ? "Recharge…" : "Recharger"}
+                  {charging ? t("Recharge…") : t("Recharger")}
                 </button>
               )}
             </div>
@@ -449,53 +452,56 @@ function Weight({ weight, mode }: { weight: number; mode: Plan["mode"] }) {
   const max = mode === "pied" ? BACKPACK_MAX_KG : ROBOT_MAX_KG;
   const pct = Math.min(100, (weight / max) * 100);
   const over = weight > max;
+  const { t } = useLang();
   return (
     <div>
       <p className="flex items-baseline justify-between">
         <span className={`font-mono text-3xl font-semibold tabular-nums ${over ? "text-warn" : "text-sand"}`}>{weight.toFixed(1)} kg</span>
         <span className="text-sm text-sand-mute">
-          {mode === "pied" ? "sac à dos" : "porté par QrX16"} · max {max} kg
+          {mode === "pied" ? t("sac à dos") : t("porté par QrX16")} · max {max} kg
         </span>
       </p>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-night-2" aria-hidden>
         <div className={`h-full rounded-full transition-all ${over ? "bg-warn" : "bg-sky"}`} style={{ width: `${pct}%` }} />
       </div>
-      {mode === "pied" && over && <p className="mt-2 text-xs text-warn">Trop lourd pour marcher dans les dunes : passe en mode « Avec QrX16 ».</p>}
+      {mode === "pied" && over && <p className="mt-2 text-xs text-warn">{t("Trop lourd pour marcher dans les dunes : passe en mode « Avec QrX16 ».")}</p>}
     </div>
   );
 }
 
 function TripCard({ trips, active, now, onReturn }: { trips: Trip[]; active?: Trip; now: number; onReturn: (id: number) => void }) {
   const late = active && now > active.returnBy;
+  const { t, locale } = useLang();
   return (
-    <Card title="Suivi des sorties" icon={<IconClock />}>
+    <Card title={t("Suivi des sorties")} icon={<IconClock />}>
       {active ? (
         <div className={`rounded-xl border p-4 ${late ? "border-crit/60 bg-crit/10" : "border-ok/40 bg-ok/5"}`}>
-          <p className={`font-display text-lg font-semibold ${late ? "text-crit" : "text-ok"}`}>{late ? "En retard : le QG est prévenu" : "Sortie en cours"}</p>
+          <p className={`font-display text-lg font-semibold ${late ? "text-crit" : "text-ok"}`}>{late ? t("En retard : le QG est prévenu") : t("Sortie en cours")}</p>
           <p className="mt-1 text-sm text-sand-dim">
-            Départ {hhmm(active.start)} · retour prévu {hhmm(active.returnBy)}
+            {t("Départ {start} · retour prévu {end}", { start: hhmm(active.start, locale), end: hhmm(active.returnBy, locale) })}
           </p>
           <p className="text-xs text-sand-mute">
-            {durationLabel(active.plan.durationH)} · {active.plan.mode === "robot" ? "avec QrX16" : "à pied"}
-            {active.reserves ? ` · ${active.reserves} point(s) de vigilance au départ` : ""}
+            {durationLabel(active.plan.durationH, t)} · {active.plan.mode === "robot" ? t("avec QrX16") : t("à pied")}
+            {active.reserves ? ` · ${t("{n} point(s) de vigilance au départ", { n: active.reserves })}` : ""}
           </p>
           <button onClick={() => onReturn(active.id)} className="btn mt-3 text-sm">
-            <IconCheck /> Je suis rentré au camp
+            <IconCheck /> {t("Je suis rentré au camp")}
           </button>
         </div>
       ) : (
         trips.length === 0 && <EmptyState title="Aucune sortie" text="Valide un départ quand le verdict le permet : le retour prévu sera suivi ici." />
       )}
-      {trips.some((t) => t.returnedAt) && (
+      {trips.some((trip) => trip.returnedAt) && (
         <ul className="mt-4 space-y-2 text-sm">
           {trips
-            .filter((t) => t.returnedAt)
-            .map((t) => (
-              <li key={t.id} className="flex justify-between gap-3 border-t border-line/50 pt-2">
+            .filter((trip) => trip.returnedAt)
+            .map((trip) => (
+              <li key={trip.id} className="flex justify-between gap-3 border-t border-line/50 pt-2">
                 <span>
-                  {durationLabel(t.plan.durationH)} · {t.plan.mode === "robot" ? "QrX16" : "à pied"}
+                  {durationLabel(trip.plan.durationH, t)} · {trip.plan.mode === "robot" ? "QrX16" : t("à pied")}
                 </span>
-                <span className="font-mono text-xs text-sand-mute">rentré {hhmm(t.returnedAt!)}</span>
+                <span className="font-mono text-xs text-sand-mute">{t("rentré {time}", { time: hhmm(trip.returnedAt!, locale) })}</span>
+
               </li>
             ))}
         </ul>

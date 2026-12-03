@@ -3,6 +3,7 @@ import { CockpitLive } from "@/components/site/CockpitLive";
 import { DevicePresentation, RecentAlerts } from "@/components/site/DashboardParts";
 import { AlertBanner, SensorCards, SimulateCard, Skeleton, WhenReady } from "@/components/twin/parts";
 import { IconArrow } from "@/components/ui/Icons";
+import { Tr } from "@/components/ui/Tr";
 
 // Tableau de bord : supervision générale de l'explorateur et de son bracelet.
 
@@ -16,11 +17,12 @@ export default function Dashboard() {
 
       <AlertBanner />
 
-      <section aria-label="Mesures en direct">
+      <section>
         <div className="mb-3 flex items-end justify-between">
-          <h2 className="font-display text-xl font-semibold">Mesures en direct</h2>
+          <h2 className="font-display text-xl font-semibold"><Tr>Mesures en direct</Tr></h2>
           <Link href="/monitoring" className="flex items-center gap-1 text-sm text-sand-dim hover:text-ember">
-            Surveillance détaillée <IconArrow />
+            <Tr>Surveillance détaillée</Tr> <IconArrow className="rtl:-scale-x-100" />
+
           </Link>
         </div>
         <WhenReady

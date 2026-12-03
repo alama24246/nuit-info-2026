@@ -1,3 +1,4 @@
+import { useLang } from "@/lib/i18n/LangProvider";
 import type { SensorConfig, Status } from "@/lib/twin/types";
 
 // Jauge en demi-cercle : zones normale / alerte / critique tirées des seuils du capteur.
@@ -25,6 +26,7 @@ function arc(from: number, to: number) {
 }
 
 export function Gauge({ sensor, value, status }: { sensor: SensorConfig; value: number | null; status: Status }) {
+  const { t } = useLang();
   const th = sensor.thresholds;
   // zones dans l'ordre de gauche à droite
   let zones: { from: number; to: number; color: string }[] = [{ from: 0, to: 1, color: ZONE.ok }];
@@ -50,8 +52,8 @@ export function Gauge({ sensor, value, status }: { sensor: SensorConfig; value: 
 
   return (
     <figure className="flex flex-col items-center">
-      <svg viewBox="0 0 200 120" className="w-full max-w-[260px]" role="img"
-        aria-label={`${sensor.label} : ${value === null ? "pas de donnée" : `${value.toFixed(sensor.decimals)} ${sensor.unit}`}`}>
+      <svg viewBox="0 0 200 120" style={{ direction: "ltr" }} className="w-full max-w-[260px]" role="img"
+        aria-label={`${t(sensor.label)} : ${value === null ? t("pas de donnée") : `${value.toFixed(sensor.decimals)} ${sensor.unit}`}`}>
         {zones.map((z, i) => (
           <path key={i} d={arc(z.from, z.to)} stroke={z.color} strokeWidth={14} fill="none" opacity={0.85} />
         ))}
@@ -70,7 +72,8 @@ export function Gauge({ sensor, value, status }: { sensor: SensorConfig; value: 
         <span className="text-3xl font-bold tabular-nums" style={{ color: status === "warn" || status === "crit" ? ZONE[status] : undefined }}>
           {value === null ? "—" : value.toFixed(sensor.decimals)}
         </span>
-        <span className="ml-1 opacity-60">{sensor.unit}</span>
+        <span className="ms-1 opacity-60">
+{sensor.unit}</span>
       </figcaption>
     </figure>
   );

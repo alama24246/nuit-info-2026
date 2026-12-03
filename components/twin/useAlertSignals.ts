@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLang } from "@/lib/i18n/LangProvider";
 import type { Status } from "@/lib/twin/types";
 
 // Réactions "physiques" au dépassement de seuil : bip sonore, notification du navigateur,
@@ -20,6 +21,7 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
   const [notifOn, setNotifOn] = useState(false);
   const audio = useRef<AudioContext | null>(null);
   const lastSeen = useRef(0);
+  const { t } = useLang();
 
   const beep = (crit: boolean) => {
     const ctx = audio.current;
@@ -51,16 +53,18 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
     if (soundOn) beep(crit);
     if (notifOn && typeof Notification !== "undefined" && Notification.permission === "granted") {
       const e = worse[0];
-      new Notification(`${crit ? "🚨 Seuil critique" : "⚠️ Alerte"} — ${deviceName}`, {
-        body: `${e.sensor} : ${e.value}`,
+      new Notification(`${crit ? `🚨 ${t("Seuil critique")}` : `⚠️ ${t("Alerte")}`} — ${t(deviceName)}`, {
+        body: `${t(e.sensor)} : ${e.value}`,
         tag: "jumeau-alerte",
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t change seulement avec la langue
   }, [events, soundOn, notifOn, deviceName]);
 
   // Titre de l'onglet qui clignote tant qu'un seuil critique est dépassé
   useEffect(() => {
-    const base = document.title.replace(/^🚨 ALERTE — /, "");
+    const prefix = `🚨 ${t("ALERTE")} — `;
+    const base = document.title.replace(/^🚨 [^—]+ — /, "");
     if (current !== "crit") {
       document.title = base;
       return;
@@ -68,13 +72,14 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
     let on = false;
     const id = setInterval(() => {
       on = !on;
-      document.title = on ? `🚨 ALERTE — ${base}` : base;
+      document.title = on ? prefix + base : base;
     }, 800);
     return () => {
       clearInterval(id);
       document.title = base;
     };
-  }, [current]);
+  }, [current, t]);
+
 
   const toggleSound = () => {
     if (!audio.current) audio.current = new AudioContext(); // créé au clic (exigé par les navigateurs)

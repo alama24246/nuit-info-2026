@@ -286,3 +286,27 @@ html.custom-cursor select {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.35); }
 }
+
+/* ---------- langues : arabe (droite à gauche) ---------- */
+/* masque la page le temps d'appliquer la langue enregistrée (évite un éclair de français) */
+html.i18n-wait body { visibility: hidden; }
+
+html[lang="ar"] {
+  --font-sans: var(--font-cairo), var(--font-barlow), ui-sans-serif, system-ui;
+  --font-display: var(--font-cairo), var(--font-chakra), ui-sans-serif, system-ui;
+}
+/* l'espacement des lettres casse les liaisons de l'écriture arabe */
+html[lang="ar"] body,
+html[lang="ar"] body * { letter-spacing: normal !important; }
+
+@keyframes drawer-in-rtl {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+[dir="rtl"] .drawer-in { animation-name: drawer-in-rtl; }
+[dir="rtl"] .toast-in { animation-name: banner-in; }
+/* chiffres et unités (police mono) : sens de lecture déduit du contenu, pour garder « 35.0 kg » dans l'ordre */
+html[dir="rtl"] .font-mono {
+  unicode-bidi: plaintext;
+  text-align: right;
+}

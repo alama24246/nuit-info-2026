@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTwin } from "@/components/twin/TwinProvider";
 import { AlertBanner, Card, EventList, SimulateCard } from "@/components/twin/parts";
 import { IconBell, IconCheck, SENSOR_ICON } from "@/components/ui/Icons";
+import { useLang } from "@/lib/i18n/LangProvider";
 import { DEVICE } from "@/lib/twin/config";
 import { STATUS_UI, fmt, thresholdText } from "@/lib/twin/ui";
 
@@ -20,6 +21,7 @@ const FILTERS = [
 
 export function AlertsView() {
   const { log, last, acknowledge, clearLog, unacknowledged } = useTwin();
+  const { t } = useLang();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
 
   const filtered = log.filter((e) =>
@@ -31,30 +33,30 @@ export function AlertsView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Counter label="Alertes en cours" value={activeAlerts} tone={activeAlerts ? "text-crit" : "text-ok"} />
-        <Counter label="À traiter" value={unacknowledged} tone={unacknowledged ? "text-warn" : "text-ok"} />
-        <Counter label="Critiques (session)" value={count("crit")} tone="text-crit" />
-        <Counter label="Vigilance (session)" value={count("warn")} tone="text-warn" />
+        <Counter label={t("Alertes en cours")} value={activeAlerts} tone={activeAlerts ? "text-crit" : "text-ok"} />
+        <Counter label={t("À traiter")} value={unacknowledged} tone={unacknowledged ? "text-warn" : "text-ok"} />
+        <Counter label={t("Critiques (session)")} value={count("crit")} tone="text-crit" />
+        <Counter label={t("Vigilance (session)")} value={count("warn")} tone="text-warn" />
       </div>
 
       <AlertBanner />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <Card
-          title="Historique des alertes"
+          title={t("Historique des alertes")}
           icon={<IconBell />}
           action={
             <div className="flex flex-wrap gap-2">
               <button onClick={() => acknowledge("all")} disabled={!unacknowledged} className="btn text-sm disabled:opacity-40">
-                <IconCheck /> Tout acquitter
+                <IconCheck /> {t("Tout acquitter")}
               </button>
               <button onClick={clearLog} disabled={!log.length} className="btn text-sm disabled:opacity-40">
-                Vider l&apos;historique
+                {t("Vider l'historique")}
               </button>
             </div>
           }
         >
-          <div role="group" aria-label="Filtrer les alertes" className="mb-3 flex flex-wrap gap-1.5">
+          <div role="group" aria-label={t("Filtrer les alertes")} className="mb-3 flex flex-wrap gap-1.5">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
@@ -64,7 +66,7 @@ export function AlertsView() {
                   filter === f.id ? "border-sand bg-sand text-night" : "border-line text-sand-dim hover:text-sand"
                 }`}
               >
-                {f.label}
+                {t(f.label)}
               </button>
             ))}
           </div>
@@ -73,7 +75,7 @@ export function AlertsView() {
 
         <div className="space-y-6">
           <SimulateCard />
-          <Card title="Seuils configurés">
+          <Card title={t("Seuils configurés")}>
             <ul className="space-y-3 text-sm">
               {DEVICE.sensors.map((s) => {
                 const r = last?.readings.find((x) => x.sensorId === s.id);
@@ -85,14 +87,15 @@ export function AlertsView() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">
-                        {s.label}{" "}
+                        {t(s.label)}{" "}
                         {r && (
                           <span className={`font-mono font-normal ${STATUS_UI[r.status].text}`}>
                             {fmt(s, r.value)} {s.unit}
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-sand-mute">{thresholdText(s)}</p>
+                      <p className="text-xs text-sand-mute">{thresholdText(s, t)}</p>
+
                     </div>
                   </li>
                 );

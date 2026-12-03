@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Chakra_Petch, JetBrains_Mono } from "next/font/google";
+import { Barlow, Cairo, Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { Cursor } from "@/components/shell/Cursor";
 import { TwinProvider } from "@/components/twin/TwinProvider";
+import { LangProvider } from "@/lib/i18n/LangProvider";
 import "./globals.css";
 
 const chakra = Chakra_Petch({
@@ -22,6 +23,13 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// police arabe (utilisée quand la langue est l'arabe)
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: {
     default: "NAMIB·OS — Cockpit de l'explorateur",
@@ -37,19 +45,22 @@ export const viewport: Viewport = {
 
 // Applique le thème choisi AVANT le premier affichage (sinon flash de la mauvaise couleur).
 // Par défaut : préférence du système, sinon mode nuit.
-const themeScript = `try{var t=localStorage.getItem("namib-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;if(t==="light")document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#f4ecdd")}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("namib-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;if(t==="light")document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#f4ecdd");var l=localStorage.getItem("namib-lang");if(l==="en"||l==="ar"){var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.classList.add("i18n-wait");setTimeout(function(){h.classList.remove("i18n-wait")},1500)}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${chakra.variable} ${barlow.variable} ${jetbrains.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="fr" className={`${chakra.variable} ${barlow.variable} ${jetbrains.variable} ${cairo.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full">
-        <TwinProvider>
-          <AppShell>{children}</AppShell>
-          <Cursor />
-        </TwinProvider>
+        <LangProvider>
+          <TwinProvider>
+            <AppShell>{children}</AppShell>
+            <Cursor />
+          </TwinProvider>
+        </LangProvider>
+
       </body>
     </html>
   );

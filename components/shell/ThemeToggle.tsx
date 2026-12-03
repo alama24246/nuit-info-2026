@@ -5,12 +5,14 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import { IconMoon, IconSun } from "@/components/ui/Icons";
+import { useLang } from "@/lib/i18n/LangProvider";
 
 export type Theme = "dark" | "light";
 export const THEME_KEY = "namib-theme";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null);
+  const { t } = useLang();
 
   // ré-applique le thème : en développement, React efface l'attribut posé par le script en remontant <html>
   useLayoutEffect(() => {
@@ -42,8 +44,9 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       className="rounded-xl border border-line p-2 text-xl text-sand-dim transition hover:text-ember"
-      aria-label={light ? "Passer en mode nuit" : "Passer en mode plein soleil"}
-      title={light ? "Mode nuit" : "Mode plein soleil"}
+      aria-label={light ? t("Passer en mode nuit") : t("Passer en mode plein soleil")}
+      title={light ? t("Mode nuit") : t("Mode plein soleil")}
+
     >
       {light ? <IconMoon /> : <IconSun />}
     </button>

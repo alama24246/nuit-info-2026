@@ -26,11 +26,13 @@ export interface LogEntry {
   acknowledged: boolean;
 }
 
+/** title et body sont des textes français à traduire à l'affichage (t), avec leurs paramètres */
 export interface Toast {
   id: number;
   level: Status;
   title: string;
   body: string;
+  params: Record<string, string>;
 }
 
 interface SimState {
@@ -77,21 +79,19 @@ function observe(state: SimState, simTime: number, anomalies: Anomaly[]): SimSta
         advice: worse ? (r.status === "offline" ? "Vérifier la batterie et la liaison radio du bracelet." : s.alertAction) : undefined,
         acknowledged: !worse,
       });
+      const params = { sensor: s.label, value, action: s.alertAction ?? "" };
       toasts.push(
         worse
           ? {
               id: nextId++,
               level: r.status,
-              title:
-                r.status === "crit"
-                  ? `Seuil critique — ${s.label}`
-                  : r.status === "warn"
-                    ? `Vigilance — ${s.label}`
-                    : `Signal perdu — ${s.label}`,
-              body: r.status === "offline" ? "Plus aucune donnée reçue du capteur." : `${value}. ${s.alertAction ?? ""}`,
+              title: r.status === "crit" ? "Seuil critique — {sensor}" : r.status === "warn" ? "Vigilance — {sensor}" : "Signal perdu — {sensor}",
+              body: r.status === "offline" ? "Plus aucune donnée reçue du capteur." : "{value}. {action}",
+              params,
             }
-          : { id: nextId++, level: "ok", title: `${s.label} : retour à la normale`, body: `Valeur actuelle : ${value}` },
+          : { id: nextId++, level: "ok", title: "{sensor} : retour à la normale", body: "Valeur actuelle : {value}", params },
       );
+
     }
     prevStatus[r.sensorId] = r.status;
   }

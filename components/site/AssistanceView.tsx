@@ -17,6 +17,7 @@ import {
   type Report,
   type TestResult,
 } from "@/lib/assistance/vigilance";
+import { useLang } from "@/lib/i18n/LangProvider";
 import type { Status } from "@/lib/twin/types";
 
 const STORE = "namib-assistance-v1";
@@ -52,7 +53,7 @@ const LEVEL_UI: Record<Level, { title: string; tone: string; ring: string; bar: 
 const clock = () => Date.now();
 const perf = () => performance.now();
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
-const hhmm = (t: number) => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const hhmm = (t: number, locale: string) => new Date(t).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
 function makeSequence(): ("go" | "nogo")[] {
   const seq: ("go" | "nogo")[] = Array(GO_TRIALS).fill("go");
@@ -62,6 +63,7 @@ function makeSequence(): ("go" | "nogo")[] {
 
 export function AssistanceView() {
   const { last } = useTwin();
+  const { t, locale } = useLang();
   const [baseline, setBaseline] = useState<number | null>(null);
   const [history, setHistory] = useState<Entry[]>([]);
   const [autoSend, setAutoSend] = useState(true);
@@ -167,8 +169,8 @@ export function AssistanceView() {
       timer.current = setTimeout(() => {
         if (kind === "go") {
           errors.current++;
-          setFlash("Raté : trop lent !");
-        } else setFlash("Bien vu, c'était un piège.");
+          setFlash(t("Raté : trop lent !"));
+        } else setFlash(t("Bien vu, c'était un piège."));
         idx.current++;
         nextTrial();
       }, MISS_AFTER);
@@ -190,7 +192,7 @@ export function AssistanceView() {
     if (timer.current) clearTimeout(timer.current);
     if (phase === "wait") {
       errors.current++;
-      setFlash("Trop tôt ! Attends la cible.");
+      setFlash(t("Trop tôt ! Attends la cible."));
       return nextTrial(); // même essai, nouvelle attente
     }
     if (phase === "go") {
@@ -199,7 +201,7 @@ export function AssistanceView() {
       setFlash(`${rt} ms`);
     } else {
       errors.current++;
-      setFlash("Piège ! Il ne fallait pas toucher le rouge.");
+      setFlash(t("Piège ! Il ne fallait pas toucher le rouge."));
     }
     idx.current++;
     nextTrial();
@@ -214,11 +216,11 @@ export function AssistanceView() {
       <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
         {/* ----- zone de test ----- */}
         <Card
-          title="Test de vigilance"
+          title={t("Test de vigilance")}
           icon={<IconPulse />}
           action={
             <span className="font-mono text-xs text-sand-mute">
-              {running ? `ESSAI ${trial}/${GO_TRIALS + 1}` : `RÉFÉRENCE ${baseline ?? DEFAULT_BASELINE} MS`}
+              {running ? t("ESSAI {n}/{total}", { n: trial, total: GO_TRIALS + 1 }) : t("RÉFÉRENCE {ms} MS", { ms: baseline ?? DEFAULT_BASELINE })}
             </span>
           }
         >
@@ -237,8 +239,8 @@ export function AssistanceView() {
             }}
             // detail === 0 : clic produit par le clavier, déjà traité dans onKeyDown
             onClick={(e) => e.detail !== 0 && !running && start()}
-            aria-label={running ? "Zone du test : touche quand la cible orange apparaît" : "Commencer le test de vigilance"}
-            className={`relative block aspect-[16/10] w-full touch-none overflow-hidden rounded-2xl border border-line bg-night-2 text-left select-none ${running ? "cursor-crosshair" : ""}`}
+            aria-label={running ? t("Zone du test : touche quand la cible orange apparaît") : t("Commencer le test de vigilance")}
+            className={`relative block aspect-[16/10] w-full touch-none overflow-hidden rounded-2xl border border-line bg-night-2 text-start select-none ${running ? "cursor-crosshair" : ""}`}
           >
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgb(255_122_47/0.08),transparent_70%)]" />
             {phase === "go" || phase === "nogo" ? (
@@ -251,15 +253,15 @@ export function AssistanceView() {
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
                 {phase === "wait" ? (
-                  <p className="font-display text-2xl font-semibold text-sand-dim">Attends la cible…</p>
+                  <p className="font-display text-2xl font-semibold text-sand-dim">{t("Attends la cible…")}</p>
                 ) : (
                   <>
-                    <p className="font-display text-2xl font-bold sm:text-3xl">{phase === "done" ? "Test terminé" : "Prêt ?"}</p>
+                    <p className="font-display text-2xl font-bold sm:text-3xl">{phase === "done" ? t("Test terminé") : t("Prêt ?")}</p>
                     <p className="max-w-md text-sand-dim">
-                      Touche l&apos;écran dès qu&apos;un <span className="font-semibold text-ember">cercle orange</span> apparaît.
-                      Ne touche <span className="font-semibold text-crit">pas</span> le rouge. 6 essais, 20 secondes.
+                      {t("Touche l'écran dès qu'un")} <span className="font-semibold text-ember">{t("cercle orange")}</span> {t("apparaît.")}{" "}
+                      {t("Ne touche")} <span className="font-semibold text-crit">{t("pas")}</span> {t("le rouge. 6 essais, 20 secondes.")}
                     </p>
-                    <span className="btn btn-ember mt-2">{phase === "done" ? "Refaire le test" : "Commencer"}</span>
+                    <span className="btn btn-ember mt-2">{phase === "done" ? t("Refaire le test") : t("Commencer")}</span>
                   </>
                 )}
               </div>
@@ -269,7 +271,7 @@ export function AssistanceView() {
             )}
           </button>
           <p className="mt-3 text-xs text-sand-mute">
-            Mesure le temps de réaction et l&apos;attention, comme les tests de vigilance des astronautes. Clavier : barre d&apos;espace.
+            {t("Mesure le temps de réaction et l'attention, comme les tests de vigilance des astronautes. Clavier : barre d'espace.")}
           </p>
         </Card>
 
@@ -284,38 +286,38 @@ export function AssistanceView() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Surveillance passive" icon={<IconSignal />}>
+        <Card title={t("Surveillance passive")} icon={<IconSignal />}>
           <ul className="space-y-3 text-sm">
-            <Row label="Dernière activité sur l'écran" value={idleMin < 1 ? "à l'instant" : `il y a ${idleMin} min`} level={idleMin >= 10 ? "crit" : idleMin >= 5 ? "warn" : "ok"} />
-            <Row label="Température corporelle" value={statusText(vitals("corps"))} level={toLevel(vitals("corps"))} />
-            <Row label="Rythme cardiaque" value={statusText(vitals("coeur"))} level={toLevel(vitals("coeur"))} />
+            <Row label={t("Dernière activité sur l'écran")} value={idleMin < 1 ? t("à l'instant") : t("il y a {n} min", { n: idleMin })} level={idleMin >= 10 ? "crit" : idleMin >= 5 ? "warn" : "ok"} />
+            <Row label={t("Température corporelle")} value={t(statusText(vitals("corps")))} level={toLevel(vitals("corps"))} />
+            <Row label={t("Rythme cardiaque")} value={t(statusText(vitals("coeur")))} level={toLevel(vitals("coeur"))} />
           </ul>
           <p className="mt-4 text-xs text-sand-mute">
-            Sans aucune action de l&apos;explorateur : si l&apos;écran reste inactif 10 minutes pendant une alerte, le QG est prévenu.
+            {t("Sans aucune action de l'explorateur : si l'écran reste inactif 10 minutes pendant une alerte, le QG est prévenu.")}
           </p>
         </Card>
 
-        <Card title="Historique" icon={<IconClock />}>
+        <Card title={t("Historique")} icon={<IconClock />}>
           <History history={history} baseline={baseline ?? DEFAULT_BASELINE} />
         </Card>
 
-        <Card title="QG Star Command">
+        <Card title={t("QG Star Command")}>
           <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-            <span>Envoi automatique après chaque test</span>
+            <span>{t("Envoi automatique après chaque test")}</span>
             <input type="checkbox" checked={autoSend} onChange={(e) => setAutoSend(e.target.checked)} className="h-5 w-5 accent-[var(--color-ember)]" />
           </label>
           {latest?.receipt ? (
             <div className="mt-4 rounded-xl border border-line bg-night-2 p-4">
               <p className="font-mono text-xs text-sand-mute">
-                REÇU {latest.receipt.receipt} · {hhmm(latest.receipt.receivedAt)}
+                {t("REÇU {id} · {time}", { id: latest.receipt.receipt, time: hhmm(latest.receipt.receivedAt, locale) })}
               </p>
-              <p className={`mt-2 text-sm ${LEVEL_UI[latest.receipt.level].tone}`}>{latest.receipt.message}</p>
+              <p className={`mt-2 text-sm ${LEVEL_UI[latest.receipt.level].tone}`}>{t(latest.receipt.message)}</p>
             </div>
           ) : (
-            <p className="mt-4 text-sm text-sand-mute">Aucun rapport reçu par le QG pour l&apos;instant.</p>
+            <p className="mt-4 text-sm text-sand-mute">{t("Aucun rapport reçu par le QG pour l'instant.")}</p>
           )}
-          <p className="mt-3 text-xs text-sand-mute">
-            Le rapport part en JSON vers <code className="font-mono text-ember">/api/qg</code>, qui répond par un accusé de réception et une consigne.
+          <p className="mt-3 text-xs text-sand-mute" dir="auto">
+            {t("Le rapport part en JSON vers /api/qg, qui répond par un accusé de réception et une consigne.")}
           </p>
         </Card>
       </div>
@@ -326,38 +328,41 @@ export function AssistanceView() {
 /* ---------- sous-composants ---------- */
 
 function Verdict({ entry, sending, onSend, onBaseline }: { entry: Entry; sending: boolean; onSend: () => void; onBaseline: () => void }) {
+  const { t, locale } = useLang();
   const ui = LEVEL_UI[entry.a.level];
+  // raisons recalculées dans la langue affichée
+  const reasons = assess(entry.result, t).reasons;
   return (
     <section className={`panel flex flex-col border-2 p-6 sm:p-8 ${ui.ring}`} aria-live="polite">
       <div className="flex items-center justify-between gap-2">
-        <p className="eyebrow">État de vigilance</p>
-        <p className="font-mono text-xs text-sand-mute">{hhmm(entry.result.t)}</p>
+        <p className="eyebrow">{t("État de vigilance")}</p>
+        <p className="font-mono text-xs text-sand-mute">{hhmm(entry.result.t, locale)}</p>
       </div>
       <div className="mt-3 flex items-end gap-4">
         <p className={`font-mono text-6xl leading-none font-semibold tabular-nums ${ui.tone}`}>{entry.a.score}</p>
         <p className="pb-1 text-sand-mute">/ 100</p>
       </div>
-      <p className={`mt-2 font-display text-3xl font-bold tracking-tight ${ui.tone}`}>{ui.title}</p>
+      <p className={`mt-2 font-display text-3xl font-bold tracking-tight ${ui.tone}`}>{t(ui.title)}</p>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-night-2" aria-hidden>
         <div className={`h-full rounded-full ${ui.bar}`} style={{ width: `${entry.a.score}%` }} />
       </div>
       <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
-        <Stat label="Réaction" value={`${entry.a.mean} ms`} />
-        <Stat label="Référence" value={`${entry.result.baseline} ms`} />
-        <Stat label="Erreurs" value={String(entry.result.errors)} />
+        <Stat label={t("Réaction")} value={`${entry.a.mean} ms`} />
+        <Stat label={t("Référence")} value={`${entry.result.baseline} ms`} />
+        <Stat label={t("Erreurs")} value={String(entry.result.errors)} />
       </dl>
       <ul className="mt-4 space-y-1 text-sm text-sand-dim">
-        {entry.a.reasons.map((r) => (
+        {reasons.map((r) => (
           <li key={r}>• {r}</li>
         ))}
       </ul>
       <div className="mt-auto flex flex-wrap gap-2 pt-5">
         <button onClick={onSend} disabled={sending} className="btn btn-ember disabled:opacity-60">
-          <IconSignal /> {sending ? "Envoi…" : entry.receipt ? "Renvoyer au QG" : "Envoyer au QG"}
+          <IconSignal /> {sending ? t("Envoi…") : entry.receipt ? t("Renvoyer au QG") : t("Envoyer au QG")}
         </button>
         {entry.result.times.length > 0 && (
           <button onClick={onBaseline} className="btn">
-            <IconCheck /> En faire ma référence
+            <IconCheck /> {t("En faire ma référence")}
           </button>
         )}
       </div>
@@ -388,23 +393,25 @@ function Row({ label, value, level }: { label: string; value: string; level: Lev
 }
 
 function History({ history, baseline }: { history: Entry[]; baseline: number }) {
-  if (!history.length) return <p className="text-sm text-sand-mute">Les tests apparaîtront ici, du plus ancien au plus récent.</p>;
+  const { t, locale } = useLang();
+  if (!history.length) return <p className="text-sm text-sand-mute">{t("Les tests apparaîtront ici, du plus ancien au plus récent.")}</p>;
   const list = [...history].reverse();
   const max = Math.max(baseline * 1.8, ...list.map((e) => e.a.mean));
   return (
     <div>
-      <div className="relative flex h-32 items-end gap-1.5" role="img" aria-label="Temps de réaction des derniers tests">
+      <div className="relative flex h-32 items-end gap-1.5" role="img" aria-label={t("Temps de réaction des derniers tests")}>
         <div className="absolute inset-x-0 border-t border-dashed border-sand-mute/60" style={{ bottom: `${(baseline / max) * 100}%` }} />
         {list.map((e) => (
           <div
             key={e.result.t}
             className={`max-w-8 flex-1 rounded-t-md ${LEVEL_UI[e.a.level].bar}`}
             style={{ height: `${(e.a.mean / max) * 100}%` }}
-            title={`${hhmm(e.result.t)} · ${e.a.mean} ms · score ${e.a.score}`}
+            title={`${hhmm(e.result.t, locale)} · ${e.a.mean} ms · score ${e.a.score}`}
           />
         ))}
       </div>
-      <p className="mt-2 text-xs text-sand-mute">Pointillés : ta référence ({baseline} ms). Plus la barre est haute, plus les réflexes sont lents.</p>
+      <p className="mt-2 text-xs text-sand-mute">{t("Pointillés : ta référence ({ms} ms). Plus la barre est haute, plus les réflexes sont lents.", { ms: baseline })}</p>
+
     </div>
   );
 }
