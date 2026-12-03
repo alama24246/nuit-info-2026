@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
         <footer className="border-t border-line/60 px-4 py-5 text-center text-xs text-sand-mute sm:px-8">
-          NAMIB·OS — {t("Nuit de l'Info 2026 · sujet « L'assistance numérique d'un explorateur en conditions extrêmes » · défi Ctrl+Alt+Lab · toutes les mesures sont simulées")}
+          NAMIB·OS — {t("Nuit de l'Info 2026 · Musée des réussites de l'Humanité, salle 12 « L'expédition Namib, 2030 » · défi Ctrl+Alt+Lab · toutes les mesures sont simulées")}
         </footer>
       </div>
       <Toasts />
@@ -80,7 +80,7 @@ function Sidebar({ path }: { path: string }) {
           <p className="font-display text-lg leading-none font-bold tracking-wide">
             NAMIB<span className="text-ember">·</span>OS
           </p>
-          <p className="mt-1 font-mono text-[0.65rem] tracking-widest text-sand-mute uppercase">{t("Cockpit explorateur")}</p>
+          <p className="mt-1 font-mono text-[0.65rem] tracking-widest text-sand-mute uppercase">{t("Musée 2046 · Salle 12")}</p>
         </div>
       </Link>
 

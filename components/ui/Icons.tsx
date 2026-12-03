@@ -47,6 +47,12 @@ export const IconWatch = (p: P) => (
     <path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 9.5V12l1.5 1.5" />
   </Base>
 );
+export const IconMuseum = (p: P) => (
+  <Base {...p}>
+    <path d="M3 9.5 12 4l9 5.5M4.5 20h15M5 10.5h14" />
+    <path d="M7 10.5v7M10.3 10.5v7M13.7 10.5v7M17 10.5v7M4 20v-2.5h16V20" />
+  </Base>
+);
 export const IconInfo = (p: P) => (
   <Base {...p}>
     <circle cx="12" cy="12" r="9" />

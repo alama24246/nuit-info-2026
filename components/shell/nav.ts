@@ -5,12 +5,14 @@ import {
   IconSatellite,
   IconDashboard,
   IconInfo,
+  IconMuseum,
   IconPulse,
   IconWatch,
 } from "@/components/ui/Icons";
 
 export const NAV = [
-  { href: "/", label: "Tableau de bord", hint: "Supervision générale", Icon: IconDashboard },
+  { href: "/musee", label: "Le musée", hint: "Salle 12 · L'expédition Namib (2030)", Icon: IconMuseum },
+  { href: "/", label: "Tableau de bord", hint: "Revivre l'expédition en direct", Icon: IconDashboard },
   { href: "/monitoring", label: "Surveillance", hint: "Mesures en temps réel", Icon: IconPulse },
   { href: "/analytics", label: "Analyses", hint: "Statistiques et tendances", Icon: IconChart },
   { href: "/alertes", label: "Alertes", hint: "Historique et acquittement", Icon: IconBell },
