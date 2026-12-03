@@ -23,9 +23,9 @@ const PILLARS = [
   {
     tag: "03",
     title: "Check-list de sortie",
-    text: "Avant de quitter le camp : eau, radio chargée, robot QrX16 prêt… vérifiés selon la durée et la difficulté de la sortie.",
-    href: null,
-    done: false,
+    text: "Avant de quitter le camp : paquetage calculé selon la durée, la difficulté et la chaleur, scan RFID du sac, batteries et câbles contrôlés, verdict de départ et suivi du retour.",
+    href: "/sortie",
+    done: true,
   },
   {
     tag: "04",

@@ -165,3 +165,9 @@ export const SENSOR_ICON: Record<string, (p: P) => React.ReactElement> = {
   vent: IconWind,
   hygro: IconDrop,
 };
+export const IconClipboard = (p: P) => (
+  <Base {...p}>
+    <rect x="5" y="4" width="14" height="17" rx="2.5" />
+    <path d="M9 4.5V3h6v1.5M8.5 11l2 2 4-4M8.5 17h7" />
+  </Base>
+);
