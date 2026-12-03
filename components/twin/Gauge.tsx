@@ -2,7 +2,7 @@ import type { SensorConfig, Status } from "@/lib/twin/types";
 
 // Jauge en demi-cercle : zones normale / alerte / critique tirées des seuils du capteur.
 
-const ZONE = { ok: "#10b981", warn: "#eab308", crit: "#dc2626" };
+const ZONE = { ok: "#6fdc8c", warn: "#ffc53d", crit: "#ff4d3d" };
 const R = 80;
 const CX = 100;
 const CY = 100;

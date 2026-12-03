@@ -12,14 +12,14 @@ import { useAlertSignals } from "./useAlertSignals";
 const WINDOW = 72; // nb de points affichés (72 × 5 s = 6 min)
 
 export const STATUS_UI: Record<Status, { label: string; dot: string; badge: string }> = {
-  ok: { label: "Normal", dot: "bg-emerald-500", badge: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" },
-  warn: { label: "Alerte", dot: "bg-yellow-500", badge: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300" },
-  crit: { label: "Critique", dot: "bg-red-600", badge: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300" },
-  offline: { label: "Hors ligne", dot: "bg-zinc-400", badge: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" },
+  ok: { label: "Normal", dot: "bg-ok", badge: "border border-ok/40 text-ok" },
+  warn: { label: "Alerte", dot: "bg-warn", badge: "border border-warn/50 bg-warn/10 text-warn" },
+  crit: { label: "Critique", dot: "bg-crit", badge: "border border-crit/60 bg-crit/15 text-crit" },
+  offline: { label: "Hors ligne", dot: "bg-sand-mute", badge: "border border-line text-sand-mute" },
 };
 
 const ANOMALIES: { kind: AnomalyKind; label: string; hint: string }[] = [
-  { kind: "spike", label: "Pic brutal", hint: "Événement soudain (porte, foule, incendie…)" },
+  { kind: "spike", label: "Pic brutal", hint: "Événement soudain (rafale, effort brutal, chute…)" },
   { kind: "drift", label: "Dérive", hint: "Capteur qui se décalibre peu à peu" },
   { kind: "stuck", label: "Capteur bloqué", hint: "La valeur ne bouge plus : panne silencieuse" },
   { kind: "dropout", label: "Perte de signal", hint: "Plus aucune donnée reçue" },
@@ -147,7 +147,7 @@ export function TwinDashboard() {
   const signals = useAlertSignals(log, DEVICE.name, last?.status ?? null);
 
   if (!last || simTime === null) {
-    return <p className="p-8 text-center opacity-60">Connexion à l&apos;objet…</p>;
+    return <p className="p-8 text-center text-sand-mute">Connexion à l&apos;objet…</p>;
   }
 
   const inject = (kind: AnomalyKind) => dispatch({ type: "inject", kind, sensorId: target });
@@ -181,19 +181,19 @@ export function TwinDashboard() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
       {/* En-tête objet */}
-      <section className="grid gap-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 md:grid-cols-[180px_1fr]">
+      <section className="grid gap-6 panel p-5 md:grid-cols-[180px_1fr]">
         <DeviceIllustration status={last.status} battery={last.battery} />
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold">{DEVICE.name}</h1>
+            <h1 className="font-display text-3xl font-bold">{DEVICE.name}</h1>
             <span className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_UI[last.status].badge}`}>
               ● {STATUS_UI[last.status].label}
             </span>
-            <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-mono dark:bg-zinc-800">
+            <span className="rounded-full border border-line px-3 py-1 font-mono text-xs text-sand-mute">
               {DEVICE.id}
             </span>
           </div>
-          <p className="opacity-80">{DEVICE.purpose}</p>
+          <p className="text-sand-dim">{DEVICE.purpose}</p>
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <Info k="Emplacement" v={DEVICE.location} />
             <Info k="Batterie" v={`${last.battery} %`} />
@@ -203,11 +203,11 @@ export function TwinDashboard() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               onClick={simulateBreach}
-              className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+              className="btn btn-alarm px-5 py-3 font-display text-base"
             >
               🚨 Simuler un dépassement
             </button>
-            <span className="text-sm opacity-70">
+            <span className="text-sm text-sand-dim">
               sur <strong>{breachSensor.label}</strong> ({thresholdText(breachSensor)})
             </span>
           </div>
@@ -215,7 +215,7 @@ export function TwinDashboard() {
             <button
               onClick={signals.toggleSound}
               aria-pressed={signals.soundOn}
-              className={`rounded-lg border px-3 py-1.5 ${signals.soundOn ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900" : "border-zinc-300 dark:border-zinc-700"}`}
+              className={`btn ${signals.soundOn ? "border-sand bg-sand text-night" : ""}`}
             >
               {signals.soundOn ? "🔔 Bip d'alerte activé" : "🔕 Activer le bip d'alerte"}
             </button>
@@ -223,7 +223,7 @@ export function TwinDashboard() {
               <button
                 onClick={signals.toggleNotif}
                 aria-pressed={signals.notifOn}
-                className={`rounded-lg border px-3 py-1.5 ${signals.notifOn ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900" : "border-zinc-300 dark:border-zinc-700"}`}
+                className={`btn ${signals.notifOn ? "border-sand bg-sand text-night" : ""}`}
               >
                 {signals.notifOn ? "📲 Notifications activées" : "📲 Activer les notifications"}
               </button>
@@ -238,11 +238,11 @@ export function TwinDashboard() {
           role="alert"
           className={`rounded-2xl border-2 p-5 shadow-sm ${
             critical
-              ? "animate-pulse border-red-600 bg-red-50 text-red-900 dark:bg-red-950/60 dark:text-red-100"
-              : "border-yellow-500 bg-yellow-50 text-yellow-900 dark:bg-yellow-950/50 dark:text-yellow-100"
+              ? "alarm-glow border-crit bg-crit/10 text-sand"
+              : "border-warn/70 bg-warn/10 text-sand"
           }`}
         >
-          <h2 className="text-lg font-bold">
+          <h2 className="font-display text-xl font-bold">
             {critical ? "🚨 Seuil critique dépassé" : "⚠️ Seuil d'alerte dépassé"}
           </h2>
           <ul className="mt-2 space-y-1 text-sm">
@@ -252,7 +252,7 @@ export function TwinDashboard() {
                   {s.label} : {r.value!.toFixed(s.decimals)} {s.unit}
                 </strong>{" "}
                 ({thresholdText(s)})
-                {s.alertAction && <span className="block opacity-90">→ Action automatique : {s.alertAction}</span>}
+                {s.alertAction && <span className="mt-0.5 block text-sand-dim">→ Action automatique : {s.alertAction}</span>}
               </li>
             ))}
           </ul>
@@ -260,21 +260,21 @@ export function TwinDashboard() {
       )}
 
       {/* Carte d'identité de l'objet */}
-      <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 className="mb-3 text-lg font-semibold">📇 Carte d&apos;identité de l&apos;objet</h2>
+      <section className="panel p-5">
+        <h2 className="mb-3 font-display text-xl font-semibold">📇 Carte d&apos;identité de l&apos;objet</h2>
         <dl className="grid gap-4 text-sm md:grid-cols-2">
           <div>
-            <dt className="text-xs uppercase tracking-wide opacity-60">Nom</dt>
+            <dt className="eyebrow">Nom</dt>
             <dd className="font-medium">
-              {DEVICE.name} <span className="font-mono text-xs opacity-60">({DEVICE.id})</span>
+              {DEVICE.name} <span className="font-mono text-xs text-sand-mute">({DEVICE.id})</span>
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide opacity-60">Où il serait installé</dt>
+            <dt className="eyebrow">Où il serait installé</dt>
             <dd className="font-medium">{DEVICE.location}</dd>
           </div>
           <div className="md:col-span-2">
-            <dt className="text-xs uppercase tracking-wide opacity-60">Ce qu&apos;il mesure</dt>
+            <dt className="eyebrow">Ce qu&apos;il mesure</dt>
             <dd>
               <ul className="mt-1 space-y-1">
                 {DEVICE.sensors.map((s) => (
@@ -287,14 +287,14 @@ export function TwinDashboard() {
             </dd>
           </div>
           <div className="md:col-span-2">
-            <dt className="text-xs uppercase tracking-wide opacity-60">Pourquoi il est utile</dt>
+            <dt className="eyebrow">Pourquoi il est utile</dt>
             <dd className="font-medium">{DEVICE.why}</dd>
           </div>
         </dl>
       </section>
 
       {/* Cartes capteurs */}
-      <section aria-label="Capteurs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Capteurs" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {DEVICE.sensors.map((s) => {
           const r = last.readings.find((x) => x.sensorId === s.id)!;
           const active = s.id === selected;
@@ -303,8 +303,8 @@ export function TwinDashboard() {
               key={s.id}
               onClick={() => setSelected(s.id)}
               aria-pressed={active}
-              className={`rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 dark:bg-zinc-900 ${
-                active ? "border-zinc-900 ring-2 ring-zinc-900/10 dark:border-zinc-100" : "border-zinc-200 dark:border-zinc-800"
+              className={`panel p-4 text-left transition hover:-translate-y-0.5 ${
+                active ? "!border-ember ring-2 ring-ember/20" : ""
               }`}
             >
               <div className="flex items-center justify-between text-sm">
@@ -315,9 +315,9 @@ export function TwinDashboard() {
               </div>
               <div className="mt-2 text-3xl font-bold tabular-nums">
                 {r.value === null ? "—" : r.value.toFixed(s.decimals)}
-                <span className="ml-1 text-base font-normal opacity-60">{s.unit}</span>
+                <span className="ml-1 text-base font-normal text-sand-mute">{s.unit}</span>
               </div>
-              {r.anomaly && <p className="mt-1 text-xs text-red-600">⚠ anomalie simulée : {ANOMALY_LABEL[r.anomaly]}</p>}
+              {r.anomaly && <p className="mt-1 text-xs text-crit">⚠ anomalie simulée : {ANOMALY_LABEL[r.anomaly]}</p>}
               <LineChart sensor={s} points={series(s.id).slice(-30)} height={60} compact />
             </button>
           );
@@ -326,15 +326,15 @@ export function TwinDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* Graphique principal */}
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="panel p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">
-              {sel.label} <span className="font-normal opacity-60">— 6 dernières minutes ({sel.unit})</span>
+            <h2 className="font-display text-xl font-semibold">
+              {sel.label} <span className="font-normal text-sand-mute">— 6 dernières minutes ({sel.unit})</span>
             </h2>
             <div className="flex items-center gap-2 text-sm">
               <button
                 onClick={() => setPaused((p) => !p)}
-                className="rounded-lg border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
+                className="btn"
               >
                 {paused ? "▶ Reprendre" : "⏸ Pause"}
               </button>
@@ -343,7 +343,7 @@ export function TwinDashboard() {
                 <select
                   value={speed}
                   onChange={(e) => setSpeed(Number(e.target.value))}
-                  className="rounded-lg border border-zinc-300 bg-transparent px-2 py-1.5 dark:border-zinc-700"
+                  className="field"
                 >
                   {[1, 5, 20, 60].map((v) => (
                     <option key={v} value={v}>
@@ -365,9 +365,9 @@ export function TwinDashboard() {
         </section>
 
         {/* Simulation de pannes */}
-        <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="text-lg font-semibold">🧪 Laboratoire de pannes</h2>
-          <p className="text-sm opacity-70">
+        <section className="space-y-3 panel p-5">
+          <h2 className="font-display text-xl font-semibold">🧪 Laboratoire de pannes</h2>
+          <p className="text-sm text-sand-dim">
             Le jumeau sert aussi à tester ce qui se passerait en vrai, sans rien casser.
           </p>
           <label className="block text-sm">
@@ -375,7 +375,7 @@ export function TwinDashboard() {
             <select
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-300 bg-transparent px-2 py-1.5 dark:border-zinc-700"
+              className="field mt-1 w-full"
             >
               {DEVICE.sensors.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -390,36 +390,36 @@ export function TwinDashboard() {
                 key={a.kind}
                 onClick={() => inject(a.kind)}
                 title={a.hint}
-                className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
+                className="btn"
               >
                 {a.label}
               </button>
             ))}
           </div>
-          <button onClick={() => dispatch({ type: "repair" })} className="w-full text-sm underline opacity-70">
+          <button onClick={() => dispatch({ type: "repair" })} className="w-full text-sm text-sand-dim underline">
             Tout réparer
           </button>
-          <hr className="border-zinc-200 dark:border-zinc-800" />
+          <hr className="border-line" />
           <button
             onClick={exportCSV}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
+            className="btn w-full"
           >
             ⬇ Exporter 1 h de données (CSV)
           </button>
-          <a href="/api/twin?history=60" target="_blank" className="block text-center text-sm underline opacity-70">
+          <a href="/api/twin?history=60" target="_blank" className="block text-center text-sm text-sand-dim underline">
             Voir l&apos;API JSON
           </a>
         </section>
       </div>
 
       {/* Journal */}
-      <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 className="mb-3 text-lg font-semibold">📋 Journal des événements</h2>
+      <section className="panel p-5">
+        <h2 className="mb-3 font-display text-xl font-semibold">📋 Journal des événements</h2>
         <ul aria-live="polite" className="max-h-56 space-y-1 overflow-auto font-mono text-sm">
-          {log.length === 0 && <li className="opacity-60">Aucun changement d&apos;état pour l&apos;instant.</li>}
+          {log.length === 0 && <li className="text-sand-mute">Aucun changement d&apos;état pour l&apos;instant.</li>}
           {log.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-2">
-              <span className="opacity-60">{time(e.t)}</span>
+              <span className="text-sand-mute">{time(e.t)}</span>
               <span className={`inline-block h-2 w-2 rounded-full ${STATUS_UI[e.to].dot}`} />
               <span>
                 {e.sensor} : {STATUS_UI[e.from].label} → <strong>{STATUS_UI[e.to].label}</strong> ({e.value})
@@ -435,7 +435,7 @@ export function TwinDashboard() {
 function Info({ k, v }: { k: string; v: string }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide opacity-60">{k}</dt>
+      <dt className="eyebrow">{k}</dt>
       <dd className="font-medium tabular-nums">{v}</dd>
     </div>
   );

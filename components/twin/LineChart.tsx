@@ -71,8 +71,8 @@ export function LineChart({ sensor, points, height = 220, compact = false }: Pro
               </g>
             );
           })}
-          {th && thLine(th.warn, "#eab308", "alerte")}
-          {th && thLine(th.crit, "#dc2626", "critique")}
+          {th && thLine(th.warn, "#ffc53d", "alerte")}
+          {th && thLine(th.crit, "#ff4d3d", "critique")}
         </>
       )}
       {segments.map((d, i) => (
