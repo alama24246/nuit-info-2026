@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CockpitLive } from "@/components/site/CockpitLive";
+import { DesertScene } from "@/components/site/DesertScene";
 import { DevicePresentation, RecentAlerts } from "@/components/site/DashboardParts";
 import { AlertBanner, SensorCards, SimulateCard, Skeleton, WhenReady } from "@/components/twin/parts";
 import { IconArrow } from "@/components/ui/Icons";
@@ -10,6 +11,10 @@ import { Tr } from "@/components/ui/Tr";
 export default function Dashboard() {
   return (
     <div className="space-y-6">
+      <div className="fatigue-hide">
+        <DesertScene />
+      </div>
+
       <div className="fatigue-full grid gap-6 xl:grid-cols-[1.25fr_1fr]">
         <CockpitLive />
         <div className="fatigue-hide">

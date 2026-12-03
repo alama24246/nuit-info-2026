@@ -528,6 +528,21 @@ const ROWS: [string, string, string][] = [
   ["Mode fatigue activé", "Fatigue mode on", "وضع التعب مفعّل"],
   ["Mode fatigue extrême", "Extreme fatigue mode", "وضع التعب الشديد"],
   ["Activer le mode fatigue", "Turn on fatigue mode", "تفعيل وضع التعب"],
+  // ---------- désert vivant ----------
+  ["Danger : il court s'abriter sous la tente et attend la consigne.", "Danger: he runs to shelter in the tent and waits for instructions.", "خطر: يركض ليحتمي في الخيمة وينتظر التعليمات."],
+  ["Vigilance : il ralentit, boit de l'eau et reste près du camp.", "Caution: he slows down, drinks water and stays near the camp.", "يقظة: يبطئ ويشرب الماء ويبقى قرب المخيم."],
+  ["Nuit calme : il marche à la fraîche vers le puits.", "Calm night: he walks in the cool air towards the well.", "ليلة هادئة: يمشي في البرودة نحو البئر."],
+  ["Tout va bien : il poursuit sa marche dans les dunes.", "All good: he keeps walking through the dunes.", "كل شيء بخير: يواصل سيره بين الكثبان."],
+  ["Le désert vivant : la scène montre en direct ce que vit l'explorateur", "The living desert: the scene shows live what the explorer is going through", "الصحراء الحية: يعرض المشهد مباشرة ما يعيشه المستكشف"],
+  ["{time} en Namibie", "{time} in Namibia", "{time} في ناميبيا"],
+  ["vent {n} km/h", "wind {n} km/h", "رياح {n} كم/س"],
+  ["Le désert vivant · en direct", "The living desert · live", "الصحراء الحية · مباشر"],
+  ["Le désert vivant · aperçu", "The living desert · preview", "الصحراء الحية · معاينة"],
+  ["Heure", "Time", "الساعة"],
+  ["Voir le désert à une autre heure", "See the desert at another time", "رؤية الصحراء في ساعة أخرى"],
+  ["Direct", "Live", "مباشر"],
+  ["Calmer le vent", "Calm the wind", "تهدئة الرياح"],
+  ["Tempête de sable", "Sandstorm", "عاصفة رملية"],
 ];
 
 export const DICT: Record<string, { en: string; ar: string }> = Object.fromEntries(ROWS.map(([fr, en, ar]) => [fr, { en, ar }]));

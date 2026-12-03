@@ -317,3 +317,78 @@ html.fatigue .fatigue-hide { display: none !important; }
 html.fatigue .fatigue-full { grid-template-columns: 1fr !important; }
 html.fatigue body::before { display: none; }
 html.fatigue .text-sand-mute { color: var(--color-sand-dim); }
+
+/* ---------- « Le désert vivant » (components/site/DesertScene.tsx) ---------- */
+.desert-scene svg * {
+  transform-box: fill-box;
+}
+.ds-walk .ds-leg-a,
+.ds-walk .ds-leg-b,
+.ds-walk .ds-arm {
+  transform-origin: 50% 0;
+  animation: ds-step 0.7s ease-in-out infinite alternate;
+}
+.ds-walk .ds-leg-b {
+  animation-direction: alternate-reverse;
+}
+@keyframes ds-step {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+/* à l'abri : il s'assoit (on le tasse vers le sol) */
+.ds-sit {
+  transform-origin: 50% 100%;
+}
+.ds-sit > * {
+  transform-origin: 50% 100%;
+}
+.desert-scene .ds-sit {
+  scale: 1 0.78;
+  transition: scale 0.6s;
+}
+.ds-twinkle {
+  animation: ds-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes ds-twinkle {
+  50% { opacity: 0.25; }
+}
+.ds-flag {
+  transform-origin: 0 50%;
+  animation: ds-flag 1.6s ease-in-out infinite alternate;
+}
+@keyframes ds-flag {
+  from { transform: skewY(-6deg) scaleX(0.9); }
+  to { transform: skewY(6deg) scaleX(1.05); }
+}
+.ds-sweat {
+  animation: ds-sweat 1.4s ease-in infinite;
+}
+.ds-sweat-2 {
+  animation-delay: 0.7s;
+}
+@keyframes ds-sweat {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(12px); opacity: 0; }
+}
+.ds-grain {
+  animation: ds-grain linear infinite;
+}
+@keyframes ds-grain {
+  from { transform: translate(0, 0); }
+  to { transform: translate(1260px, 40px); }
+}
+.ds-gust {
+  animation: ds-gust linear infinite;
+}
+@keyframes ds-gust {
+  from { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  to { transform: translateX(1500px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desert-scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
