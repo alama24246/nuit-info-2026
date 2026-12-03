@@ -30,9 +30,9 @@ const PILLARS = [
   {
     tag: "04",
     title: "Télé-assistance vie",
-    text: "Test de vigilance automatique et rapport envoyé au QG « Star Command » : l'explorateur réagit-il toujours aussi vite ?",
-    href: null,
-    done: false,
+    text: "Test de vigilance (réflexes et attention) comparé à sa référence, surveillance passive de l'activité et des vitales, rapport envoyé automatiquement au QG « Star Command ».",
+    href: "/assistance",
+    done: true,
   },
 ];
 

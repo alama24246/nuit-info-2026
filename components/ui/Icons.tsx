@@ -171,3 +171,10 @@ export const IconClipboard = (p: P) => (
     <path d="M9 4.5V3h6v1.5M8.5 11l2 2 4-4M8.5 17h7" />
   </Base>
 );
+export const IconSatellite = (p: P) => (
+  <Base {...p}>
+    <path d="M5 19a9 9 0 0 1 0-12.7M8 16a4.6 4.6 0 0 1 0-6.5" />
+    <circle cx="12" cy="13" r="1.6" />
+    <path d="M13.2 11.8L19 6M16 4h4v4" />
+  </Base>
+);
