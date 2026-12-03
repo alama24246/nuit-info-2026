@@ -90,8 +90,8 @@ export function LineChart({ sensor, points, height = 220, compact = false, compa
               </g>
             );
           })}
-          {th && thLine(th.warn, "#ffc53d", "alerte")}
-          {th && thLine(th.crit, "#ff4d3d", "critique")}
+          {th && thLine(th.warn, "var(--color-warn)", "alerte")}
+          {th && thLine(th.crit, "var(--color-crit)", "critique")}
         </>
       )}
       <defs>

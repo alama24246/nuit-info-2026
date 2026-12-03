@@ -9,6 +9,7 @@ import { IconBattery, IconMenu, IconReset, IconSignal, IconSiren, IconX } from "
 import { DEVICE } from "@/lib/twin/config";
 import { STATUS_UI } from "@/lib/twin/ui";
 import { NAV, isActive } from "./nav";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -149,6 +150,7 @@ function Header({ title, hint, onMenu }: { title: string; hint: string; onMenu: 
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           <div className="hidden text-right md:block">
             <p className="font-mono text-sm tabular-nums">
               {now ? new Date(now).toLocaleTimeString("fr-FR") : "--:--:--"}
