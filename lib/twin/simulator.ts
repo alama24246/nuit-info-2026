@@ -176,3 +176,20 @@ export function toCSV(device: DeviceConfig, rows: DeviceSnapshot[]): string {
   );
   return [head.join(","), ...lines].join("\n");
 }
+
+/** `count` valeurs d'un capteur réparties entre `from` et `to` (ms) — pour les analyses sur de longues périodes. */
+export function sampleSeries(
+  sensor: SensorConfig,
+  from: number,
+  to: number,
+  count: number,
+  anomalies: Anomaly[] = [],
+): { t: number; v: number | null }[] {
+  const out: { t: number; v: number | null }[] = [];
+  const step = (to - from) / Math.max(count - 1, 1);
+  for (let i = 0; i < count; i++) {
+    const t = from + i * step;
+    out.push({ t, v: readSensor(sensor, t, anomalies).value });
+  }
+  return out;
+}

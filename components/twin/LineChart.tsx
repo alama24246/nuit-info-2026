@@ -6,9 +6,13 @@ interface Props {
   points: { t: number; v: number | null }[];
   height?: number;
   compact?: boolean;
+  /** seconde série en pointillés (comparaison de périodes) */
+  compare?: { t: number; v: number | null }[];
+  /** libellés de l'axe du temps (début, fin) */
+  xLabels?: [string, string];
 }
 
-export function LineChart({ sensor, points, height = 220, compact = false }: Props) {
+export function LineChart({ sensor, points, height = 220, compact = false, compare, xLabels }: Props) {
   const W = 600;
   const H = height;
   const pad = compact ? 2 : 32;
@@ -16,8 +20,10 @@ export function LineChart({ sensor, points, height = 220, compact = false }: Pro
   const hi = sensor.max;
   // zoom vertical sur la plage utile (valeurs + seuils) pour bien voir les variations
   const vals = points.map((p) => p.v).filter((v): v is number => v !== null);
+  const cmpVals = (compare ?? []).map((p) => p.v).filter((v): v is number => v !== null);
   const th = sensor.thresholds;
-  const candidates = [...vals, ...(th && !compact ? [th.warn, th.crit] : [])];
+  const candidates = [...vals, ...cmpVals, ...(th && !compact ? [th.warn, th.crit] : [])];
+  if (!candidates.length) candidates.push(lo, hi);
   const vMin = Math.max(lo, Math.min(...candidates) - (hi - lo) * 0.03);
   const vMax = Math.min(hi, Math.max(...candidates) + (hi - lo) * 0.03);
   const span = vMax - vMin || 1;
@@ -26,17 +32,30 @@ export function LineChart({ sensor, points, height = 220, compact = false }: Pro
   const y = (v: number) => H - pad - ((v - vMin) / span) * (H - pad * 2);
 
   // découpe la courbe en segments (une donnée manquante = trou dans la courbe)
-  const segments: string[] = [];
-  let cur = "";
-  points.forEach((p, i) => {
-    if (p.v === null) {
-      if (cur) segments.push(cur);
-      cur = "";
-      return;
-    }
-    cur += `${cur ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`;
-  });
-  if (cur) segments.push(cur);
+  const toSegments = (pts: { v: number | null }[]) => {
+    const xs = (i: number) => pad + (i / Math.max(pts.length - 1, 1)) * (W - pad * 2);
+    const out: string[] = [];
+    let cur = "";
+    pts.forEach((p, i) => {
+      if (p.v === null) {
+        if (cur) out.push(cur);
+        cur = "";
+        return;
+      }
+      cur += `${cur ? "L" : "M"}${xs(i).toFixed(1)},${y(p.v).toFixed(1)}`;
+    });
+    if (cur) out.push(cur);
+    return out;
+  };
+  const segments = toSegments(points);
+  const cmpSegments = compare ? toSegments(compare) : [];
+  // zone colorée sous la courbe (dernier segment continu)
+  const lastSeg = segments[segments.length - 1];
+  const area =
+    !compact && lastSeg
+      ? `${lastSeg}L${lastSeg.split("L").pop()!.replace(/^M/, "").split(",")[0]},${H - pad}L${lastSeg.replace(/^M/, "").split("L")[0].split(",")[0]},${H - pad}Z`
+      : null;
+  const gradId = `g-${sensor.id}-${compact ? "c" : "f"}`;
 
   const fmt = (v: number) => v.toFixed(sensor.decimals);
   const thLine = (v: number, color: string, label: string) =>
@@ -52,7 +71,7 @@ export function LineChart({ sensor, points, height = 220, compact = false }: Pro
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full h-auto"
+      className="h-auto w-full overflow-visible"
       role="img"
       aria-label={`Courbe ${sensor.label}, dernière valeur ${
         vals.length ? fmt(vals[vals.length - 1]) : "inconnue"
@@ -73,6 +92,26 @@ export function LineChart({ sensor, points, height = 220, compact = false }: Pro
           })}
           {th && thLine(th.warn, "#ffc53d", "alerte")}
           {th && thLine(th.crit, "#ff4d3d", "critique")}
+        </>
+      )}
+      <defs>
+        <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor={sensor.color} stopOpacity={0.28} />
+          <stop offset="100%" stopColor={sensor.color} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      {area && <path d={area} fill={`url(#${gradId})`} />}
+      {cmpSegments.map((d, i) => (
+        <path key={`c${i}`} d={d} fill="none" stroke="currentColor" strokeOpacity={0.45} strokeWidth={1.8} strokeDasharray="5 4" />
+      ))}
+      {xLabels && (
+        <>
+          <text x={pad} y={H - pad + 16} fontSize={10} fill="currentColor" opacity={0.55}>
+            {xLabels[0]}
+          </text>
+          <text x={W - pad} y={H - pad + 16} fontSize={10} fill="currentColor" opacity={0.55} textAnchor="end">
+            {xLabels[1]}
+          </text>
         </>
       )}
       {segments.map((d, i) => (

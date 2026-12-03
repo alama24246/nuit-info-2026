@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Status } from "@/lib/twin/types";
 
 // Réactions "physiques" au dépassement de seuil : bip sonore, notification du navigateur,
@@ -92,7 +92,14 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
     setNotifOn((v) => !v);
   };
 
-  const notifSupported = typeof window !== "undefined" && "Notification" in window;
+  // false au rendu serveur puis vrai dans le navigateur, sans écart d'hydratation
+  const notifSupported = useSyncExternalStore(
+    noopSubscribe,
+    () => "Notification" in window,
+    () => false,
+  );
 
   return { soundOn, notifOn, toggleSound, toggleNotif, notifSupported };
 }
+
+const noopSubscribe = () => () => {};
