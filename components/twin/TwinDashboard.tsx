@@ -6,6 +6,8 @@ import { history, snapshot, toCSV } from "@/lib/twin/simulator";
 import type { Anomaly, AnomalyKind, DeviceSnapshot, SensorConfig, Status } from "@/lib/twin/types";
 import { LineChart } from "./LineChart";
 import { DeviceIllustration } from "./DeviceIllustration";
+import { Gauge } from "./Gauge";
+import { useAlertSignals } from "./useAlertSignals";
 
 const WINDOW = 72; // nb de points affichés (72 × 5 s = 6 min)
 
@@ -142,6 +144,7 @@ export function TwinDashboard() {
     [simTime, anomalies],
   );
   const last = rows[rows.length - 1];
+  const signals = useAlertSignals(log, DEVICE.name, last?.status ?? null);
 
   if (!last || simTime === null) {
     return <p className="p-8 text-center opacity-60">Connexion à l&apos;objet…</p>;
@@ -207,6 +210,24 @@ export function TwinDashboard() {
             <span className="text-sm opacity-70">
               sur <strong>{breachSensor.label}</strong> ({thresholdText(breachSensor)})
             </span>
+          </div>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <button
+              onClick={signals.toggleSound}
+              aria-pressed={signals.soundOn}
+              className={`rounded-lg border px-3 py-1.5 ${signals.soundOn ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900" : "border-zinc-300 dark:border-zinc-700"}`}
+            >
+              {signals.soundOn ? "🔔 Bip d'alerte activé" : "🔕 Activer le bip d'alerte"}
+            </button>
+            {signals.notifSupported && (
+              <button
+                onClick={signals.toggleNotif}
+                aria-pressed={signals.notifOn}
+                className={`rounded-lg border px-3 py-1.5 ${signals.notifOn ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900" : "border-zinc-300 dark:border-zinc-700"}`}
+              >
+                {signals.notifOn ? "📲 Notifications activées" : "📲 Activer les notifications"}
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -333,7 +354,14 @@ export function TwinDashboard() {
               </label>
             </div>
           </div>
-          <LineChart sensor={sel} points={series(sel.id)} />
+          <div className="grid items-center gap-4 md:grid-cols-[200px_1fr]">
+            <Gauge
+              sensor={sel}
+              value={last.readings.find((x) => x.sensorId === sel.id)!.value}
+              status={last.readings.find((x) => x.sensorId === sel.id)!.status}
+            />
+            <LineChart sensor={sel} points={series(sel.id)} />
+          </div>
         </section>
 
         {/* Simulation de pannes */}
