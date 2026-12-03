@@ -1,5 +1,5 @@
 // ⚡ LE SEUL FICHIER À MODIFIER JEUDI SOIR pour coller au sujet national.
-// 1. Renommer l'objet (name, purpose, location).
+// 1. Renommer l'objet (name, purpose, location, why = lien avec le sujet).
 // 2. Remplacer les capteurs par ceux qui ont du sens pour le sujet.
 // 3. Régler base / min / max / seuils avec des valeurs réalistes (chercher les normes !).
 
@@ -11,6 +11,7 @@ export const DEVICE: DeviceConfig = {
   purpose:
     "Surveille la qualité de l'air d'une salle de classe et prévient quand il faut aérer.",
   location: "Salle B204 — 2e étage",
+  why: "À ADAPTER AU SUJET : un air trop chargé en CO₂ fait baisser la concentration ; la balise rend ce problème invisible enfin visible.",
   sampleInterval: 5, // une mesure toutes les 5 s simulées
   sensors: [
     {
@@ -28,6 +29,7 @@ export const DEVICE: DeviceConfig = {
       decimals: 0,
       thresholds: { warn: 1000, crit: 1500, direction: "high" }, // repères ANSES / HCSP
       color: "#f97316",
+      alertAction: "La balise passe au rouge et demande d'ouvrir les fenêtres.",
     },
     {
       id: "temp",
@@ -44,6 +46,7 @@ export const DEVICE: DeviceConfig = {
       decimals: 1,
       thresholds: { warn: 25, crit: 28, direction: "high" },
       color: "#ef4444",
+      alertAction: "La balise conseille de baisser le chauffage ou d'aérer.",
     },
     {
       id: "hum",
@@ -60,6 +63,7 @@ export const DEVICE: DeviceConfig = {
       decimals: 0,
       thresholds: { warn: 30, crit: 22, direction: "low" },
       color: "#3b82f6",
+      alertAction: "La balise signale un air trop sec (risque d'irritations).",
     },
     {
       id: "noise",
@@ -76,6 +80,7 @@ export const DEVICE: DeviceConfig = {
       decimals: 0,
       thresholds: { warn: 70, crit: 80, direction: "high" },
       color: "#a855f7",
+      alertAction: "La balise affiche un pictogramme « Silence » dans la salle.",
     },
   ],
 };

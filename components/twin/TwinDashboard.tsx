@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { DEVICE } from "@/lib/twin/config";
 import { history, snapshot, toCSV } from "@/lib/twin/simulator";
-import type { Anomaly, AnomalyKind, DeviceSnapshot, Status } from "@/lib/twin/types";
+import type { Anomaly, AnomalyKind, DeviceSnapshot, SensorConfig, Status } from "@/lib/twin/types";
 import { LineChart } from "./LineChart";
 import { DeviceIllustration } from "./DeviceIllustration";
 
@@ -22,6 +22,21 @@ const ANOMALIES: { kind: AnomalyKind; label: string; hint: string }[] = [
   { kind: "stuck", label: "Capteur bloqué", hint: "La valeur ne bouge plus : panne silencieuse" },
   { kind: "dropout", label: "Perte de signal", hint: "Plus aucune donnée reçue" },
 ];
+
+const ANOMALY_LABEL: Record<AnomalyKind, string> = {
+  spike: "pic brutal",
+  drift: "dérive",
+  stuck: "capteur bloqué",
+  dropout: "perte de signal",
+  breach: "dépassement de seuil",
+};
+
+/** Texte lisible du seuil d'un capteur, ex. « alerte ≥ 1000 ppm · critique ≥ 1500 ppm ». */
+function thresholdText(s: SensorConfig): string {
+  if (!s.thresholds) return "pas de seuil";
+  const op = s.thresholds.direction === "high" ? "≥" : "≤";
+  return `alerte ${op} ${s.thresholds.warn} ${s.unit} · critique ${op} ${s.thresholds.crit} ${s.unit}`;
+}
 
 interface LogEntry {
   id: number;
@@ -89,10 +104,13 @@ function reducer(state: SimState, action: Action): SimState {
     case "inject": {
       if (state.simTime === null) return state;
       const t = state.simTime;
-      const horizon = t - WINDOW * DEVICE.sampleInterval * 1000;
+      const step = DEVICE.sampleInterval * 1000;
+      const horizon = t - WINDOW * step;
+      // début calé sur la dernière mesure affichée : l'effet est visible immédiatement
+      const start = Math.floor(t / step) * step;
       const anomalies = [
-        ...state.anomalies.filter((x) => x.start + x.duration > horizon),
-        { id: crypto.randomUUID(), kind: action.kind, sensorId: action.sensorId, start: t, duration: 75_000 },
+        ...state.anomalies.filter((x) => x.start + x.duration > horizon && x.sensorId !== action.sensorId),
+        { id: crypto.randomUUID(), kind: action.kind, sensorId: action.sensorId, start, duration: 75_000 },
       ];
       return observe(state, t, anomalies);
     }
@@ -131,6 +149,19 @@ export function TwinDashboard() {
 
   const inject = (kind: AnomalyKind) => dispatch({ type: "inject", kind, sensorId: target });
 
+  // « Simuler un dépassement » vise le capteur affiché dans le grand graphique (s'il a un seuil)
+  const breachSensor =
+    DEVICE.sensors.find((s) => s.id === selected && s.thresholds) ??
+    DEVICE.sensors.find((s) => s.thresholds) ??
+    DEVICE.sensors[0];
+  const simulateBreach = () => dispatch({ type: "inject", kind: "breach", sensorId: breachSensor.id });
+
+  // capteurs actuellement au-delà d'un seuil -> bandeau d'alerte
+  const alerts = DEVICE.sensors
+    .map((s) => ({ s, r: last.readings.find((x) => x.sensorId === s.id)! }))
+    .filter(({ r }) => r.status === "warn" || r.status === "crit");
+  const critical = alerts.some(({ r }) => r.status === "crit");
+
   const exportCSV = () => {
     const csv = toCSV(DEVICE, history(DEVICE, simTime, 720, anomalies));
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -166,7 +197,79 @@ export function TwinDashboard() {
             <Info k="Signal radio" v={`${last.rssi} dBm`} />
             <Info k="Dernière mesure" v={time(last.t)} />
           </dl>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              onClick={simulateBreach}
+              className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+            >
+              🚨 Simuler un dépassement
+            </button>
+            <span className="text-sm opacity-70">
+              sur <strong>{breachSensor.label}</strong> ({thresholdText(breachSensor)})
+            </span>
+          </div>
         </div>
+      </section>
+
+      {/* Réaction au dépassement de seuil */}
+      {alerts.length > 0 && (
+        <section
+          role="alert"
+          className={`rounded-2xl border-2 p-5 shadow-sm ${
+            critical
+              ? "animate-pulse border-red-600 bg-red-50 text-red-900 dark:bg-red-950/60 dark:text-red-100"
+              : "border-yellow-500 bg-yellow-50 text-yellow-900 dark:bg-yellow-950/50 dark:text-yellow-100"
+          }`}
+        >
+          <h2 className="text-lg font-bold">
+            {critical ? "🚨 Seuil critique dépassé" : "⚠️ Seuil d'alerte dépassé"}
+          </h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {alerts.map(({ s, r }) => (
+              <li key={s.id}>
+                <strong>
+                  {s.label} : {r.value!.toFixed(s.decimals)} {s.unit}
+                </strong>{" "}
+                ({thresholdText(s)})
+                {s.alertAction && <span className="block opacity-90">→ Action automatique : {s.alertAction}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Carte d'identité de l'objet */}
+      <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="mb-3 text-lg font-semibold">📇 Carte d&apos;identité de l&apos;objet</h2>
+        <dl className="grid gap-4 text-sm md:grid-cols-2">
+          <div>
+            <dt className="text-xs uppercase tracking-wide opacity-60">Nom</dt>
+            <dd className="font-medium">
+              {DEVICE.name} <span className="font-mono text-xs opacity-60">({DEVICE.id})</span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide opacity-60">Où il serait installé</dt>
+            <dd className="font-medium">{DEVICE.location}</dd>
+          </div>
+          <div className="md:col-span-2">
+            <dt className="text-xs uppercase tracking-wide opacity-60">Ce qu&apos;il mesure</dt>
+            <dd>
+              <ul className="mt-1 space-y-1">
+                {DEVICE.sensors.map((s) => (
+                  <li key={s.id}>
+                    <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: s.color }} />
+                    <strong>{s.label}</strong> en {s.unit} — {thresholdText(s)}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div className="md:col-span-2">
+            <dt className="text-xs uppercase tracking-wide opacity-60">Pourquoi il est utile</dt>
+            <dd className="font-medium">{DEVICE.why}</dd>
+          </div>
+        </dl>
       </section>
 
       {/* Cartes capteurs */}
@@ -193,7 +296,7 @@ export function TwinDashboard() {
                 {r.value === null ? "—" : r.value.toFixed(s.decimals)}
                 <span className="ml-1 text-base font-normal opacity-60">{s.unit}</span>
               </div>
-              {r.anomaly && <p className="mt-1 text-xs text-red-600">⚠ anomalie simulée : {r.anomaly}</p>}
+              {r.anomaly && <p className="mt-1 text-xs text-red-600">⚠ anomalie simulée : {ANOMALY_LABEL[r.anomaly]}</p>}
               <LineChart sensor={s} points={series(s.id).slice(-30)} height={60} compact />
             </button>
           );

@@ -28,6 +28,8 @@ export interface SensorConfig {
   thresholds?: { warn: number; crit: number; direction: "high" | "low" };
   /** couleur de la courbe (classe CSS hex) */
   color: string;
+  /** action automatique déclenchée par l'objet quand le seuil est dépassé (affichée dans l'alerte) */
+  alertAction?: string;
 }
 
 export interface DeviceConfig {
@@ -36,12 +38,15 @@ export interface DeviceConfig {
   /** à quoi sert l'objet : phrase affichée au jury */
   purpose: string;
   location: string;
+  /** pourquoi l'objet est utile au regard du sujet national (carte d'identité) */
+  why: string;
   /** intervalle entre deux mesures, en secondes simulées */
   sampleInterval: number;
   sensors: SensorConfig[];
 }
 
-export type AnomalyKind = "spike" | "stuck" | "dropout" | "drift";
+/** "breach" = dépassement de seuil immédiat (bouton « Simuler un dépassement ») */
+export type AnomalyKind = "spike" | "stuck" | "dropout" | "drift" | "breach";
 
 export interface Anomaly {
   id: string;

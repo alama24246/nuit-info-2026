@@ -92,10 +92,28 @@ export function readSensor(
       case "dropout": // plus de signal
         value = null;
         break;
+      case "breach": // dépassement immédiat du seuil critique, maintenu, puis retour progressif
+        value = breachValue(sensor, normal, progress);
+        break;
     }
   }
 
   return { sensorId: sensor.id, t, value, status: statusOf(sensor, value), anomaly: kind };
+}
+
+/** Valeur pendant un dépassement simulé : franchit le seuil critique dès le début. */
+function breachValue(sensor: SensorConfig, normal: number, progress: number): number {
+  const th = sensor.thresholds;
+  const range = sensor.max - sensor.min;
+  if (!th) return clamp(normal + range * 0.5, sensor.min, sensor.max);
+  const sign = th.direction === "high" ? 1 : -1;
+  const margin = Math.max(Math.abs(th.crit - th.warn) * 0.5, range * 0.03);
+  // garde le petit bruit naturel du capteur pour que la courbe reste crédible
+  const target = clamp(th.crit + sign * margin + (normal - sensor.base) * 0.3, sensor.min, sensor.max);
+  if (progress < 0.8) return target;
+  const back = (progress - 0.8) / 0.2; // 0 -> 1 : retour à la normale
+  const ease = back * back * (3 - 2 * back);
+  return target + (normal - target) * ease;
 }
 
 const STATUS_RANK: Record<Status, number> = { ok: 0, warn: 1, offline: 2, crit: 3 };
