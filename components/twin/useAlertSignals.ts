@@ -12,16 +12,33 @@ export interface AlertEvent {
   sensor: string;
   to: Status;
   value: string;
+  /** consigne à suivre (texte français, traduit à la lecture) */
+  advice?: string;
 }
+
+const VOICE_LANG = { fr: "fr-FR", en: "en-GB", ar: "ar-SA" } as const;
 
 const RANK: Record<Status, number> = { ok: 0, offline: 1, warn: 2, crit: 3 };
 
 export function useAlertSignals(events: (AlertEvent & { from: Status })[], deviceName: string, current: Status | null) {
   const [soundOn, setSoundOn] = useState(false);
   const [notifOn, setNotifOn] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
   const audio = useRef<AudioContext | null>(null);
   const lastSeen = useRef(0);
-  const { t } = useLang();
+  const { t, lang } = useLang();
+
+  // lit un texte à voix haute dans la langue de l'interface (synthèse vocale du navigateur, rien à installer)
+  const speak = (text: string) => {
+    if (typeof speechSynthesis === "undefined") return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = VOICE_LANG[lang];
+    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
+    if (voice) u.voice = voice;
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
+  };
 
   const beep = (crit: boolean) => {
     const ctx = audio.current;
@@ -51,6 +68,10 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
     if (!worse.length) return;
     const crit = worse.some((e) => e.to === "crit");
     if (soundOn) beep(crit);
+    if (voiceOn) {
+      const e = worse.find((x) => x.to === "crit") ?? worse[0];
+      speak(`${t(e.to === "crit" ? "Danger" : "Attention")}. ${t(e.sensor)}. ${e.advice ? t(e.advice) : ""}`);
+    }
     if (notifOn && typeof Notification !== "undefined" && Notification.permission === "granted") {
       const e = worse[0];
       new Notification(`${crit ? `🚨 ${t("Seuil critique")}` : `⚠️ ${t("Alerte")}`} — ${t(deviceName)}`, {
@@ -59,7 +80,7 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t change seulement avec la langue
-  }, [events, soundOn, notifOn, deviceName]);
+  }, [events, soundOn, notifOn, voiceOn, deviceName]);
 
   // Titre de l'onglet qui clignote tant qu'un seuil critique est dépassé
   useEffect(() => {
@@ -88,6 +109,12 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
     setSoundOn(!soundOn);
   };
 
+  const toggleVoice = () => {
+    if (!voiceOn) speak(t("Consignes vocales activées."));
+    else if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    setVoiceOn(!voiceOn);
+  };
+
   const toggleNotif = async () => {
     if (typeof Notification === "undefined") return;
     if (!notifOn && Notification.permission !== "granted") {
@@ -104,7 +131,14 @@ export function useAlertSignals(events: (AlertEvent & { from: Status })[], devic
     () => false,
   );
 
-  return { soundOn, notifOn, toggleSound, toggleNotif, notifSupported };
+  const voiceSupported = useSyncExternalStore(
+    noopSubscribe,
+    () => "speechSynthesis" in window,
+    () => false,
+  );
+
+  return { soundOn, notifOn, voiceOn, toggleSound, toggleNotif, toggleVoice, notifSupported, voiceSupported };
+
 }
 
 const noopSubscribe = () => () => {};

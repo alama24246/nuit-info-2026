@@ -518,6 +518,16 @@ const ROWS: [string, string, string][] = [
     "The value depends only on the moment: server and visitors see the same data (/api/twin), with no database or charting library.",
     "القيمة تعتمد على اللحظة فقط: يرى الخادم والزوار البيانات نفسها (‎/api/twin)، دون قاعدة بيانات ولا مكتبة رسوم بيانية.",
   ],
+  // ---------- confort : voix et mode fatigue ----------
+  ["Danger", "Danger", "خطر"],
+  ["Attention", "Warning", "انتبه"],
+  ["Consignes vocales activées.", "Voice instructions on.", "تم تفعيل التعليمات الصوتية."],
+  ["Consignes vocales activées", "Voice instructions on", "التعليمات الصوتية مفعّلة"],
+  ["Lire les consignes à voix haute", "Read instructions aloud", "قراءة التعليمات بصوت عالٍ"],
+  ["Texte agrandi, seulement l'essentiel", "Larger text, essentials only", "نص أكبر، والأساسيات فقط"],
+  ["Mode fatigue activé", "Fatigue mode on", "وضع التعب مفعّل"],
+  ["Mode fatigue extrême", "Extreme fatigue mode", "وضع التعب الشديد"],
+  ["Activer le mode fatigue", "Turn on fatigue mode", "تفعيل وضع التعب"],
 ];
 
 export const DICT: Record<string, { en: string; ar: string }> = Object.fromEntries(ROWS.map(([fr, en, ar]) => [fr, { en, ar }]));

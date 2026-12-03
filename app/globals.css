@@ -310,3 +310,10 @@ html[dir="rtl"] .font-mono {
   unicode-bidi: plaintext;
   text-align: right;
 }
+
+/* ---------- mode « fatigue extrême » (lib/fatigue.ts) ---------- */
+html.fatigue { font-size: 120%; }
+html.fatigue .fatigue-hide { display: none !important; }
+html.fatigue .fatigue-full { grid-template-columns: 1fr !important; }
+html.fatigue body::before { display: none; }
+html.fatigue .text-sand-mute { color: var(--color-sand-dim); }

@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTwin } from "@/components/twin/TwinProvider";
 import { Card, EmptyState } from "@/components/twin/parts";
-import { IconCheck, IconClock, IconPulse, IconSignal } from "@/components/ui/Icons";
+import { IconCheck, IconClock, IconEye, IconPulse, IconSignal } from "@/components/ui/Icons";
+
 import {
   DEFAULT_BASELINE,
   GO_TRIALS,
@@ -17,6 +18,7 @@ import {
   type Report,
   type TestResult,
 } from "@/lib/assistance/vigilance";
+import { useFatigue } from "@/lib/fatigue";
 import { useLang } from "@/lib/i18n/LangProvider";
 import type { Status } from "@/lib/twin/types";
 
@@ -329,6 +331,7 @@ export function AssistanceView() {
 
 function Verdict({ entry, sending, onSend, onBaseline }: { entry: Entry; sending: boolean; onSend: () => void; onBaseline: () => void }) {
   const { t, locale } = useLang();
+  const [fatigue, setFatigue] = useFatigue();
   const ui = LEVEL_UI[entry.a.level];
   // raisons recalculées dans la langue affichée
   const reasons = assess(entry.result, t).reasons;
@@ -360,6 +363,11 @@ function Verdict({ entry, sending, onSend, onBaseline }: { entry: Entry; sending
         <button onClick={onSend} disabled={sending} className="btn btn-ember disabled:opacity-60">
           <IconSignal /> {sending ? t("Envoi…") : entry.receipt ? t("Renvoyer au QG") : t("Envoyer au QG")}
         </button>
+        {entry.a.level !== "ok" && !fatigue && (
+          <button onClick={() => setFatigue(true)} className="btn">
+            <IconEye /> {t("Activer le mode fatigue")}
+          </button>
+        )}
         {entry.result.times.length > 0 && (
           <button onClick={onBaseline} className="btn">
             <IconCheck /> {t("En faire ma référence")}

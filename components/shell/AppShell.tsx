@@ -9,6 +9,7 @@ import { IconBattery, IconMenu, IconReset, IconSignal, IconSiren, IconX } from "
 import { DEVICE } from "@/lib/twin/config";
 import { STATUS_UI } from "@/lib/twin/ui";
 import { useLang } from "@/lib/i18n/LangProvider";
+import { FatigueToggle } from "./FatigueToggle";
 import { LangSwitch } from "./LangSwitch";
 import { NAV, isActive } from "./nav";
 import { ThemeToggle } from "./ThemeToggle";
@@ -104,8 +105,13 @@ function Sidebar({ path }: { path: string }) {
         })}
       </nav>
 
+      <div className="mt-auto">
+        <FatigueToggle />
+      </div>
+
       {/* Mini-carte de l'appareil + actions de simulation */}
-      <div className="panel mt-auto space-y-3 p-4">
+      <div className="panel fatigue-hide space-y-3 p-4">
+
         <div className="flex items-center justify-between">
           <p className="eyebrow">{t("Appareil")}</p>
           <span className={`rounded-full px-2 py-0.5 text-[0.7rem] font-semibold ${STATUS_UI[status].badge}`}>

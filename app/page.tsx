@@ -10,9 +10,11 @@ import { Tr } from "@/components/ui/Tr";
 export default function Dashboard() {
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
+      <div className="fatigue-full grid gap-6 xl:grid-cols-[1.25fr_1fr]">
         <CockpitLive />
-        <DevicePresentation />
+        <div className="fatigue-hide">
+          <DevicePresentation />
+        </div>
       </div>
 
       <AlertBanner />
@@ -38,7 +40,8 @@ export default function Dashboard() {
         </WhenReady>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+      <div className="fatigue-hide grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+
         <SimulateCard />
         <RecentAlerts />
       </div>

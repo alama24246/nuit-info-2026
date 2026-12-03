@@ -20,7 +20,9 @@ import {
   IconPlay,
   IconReset,
   IconSiren,
+  IconSpeaker,
   SENSOR_ICON,
+
 } from "@/components/ui/Icons";
 import { DeviceIllustration } from "./DeviceIllustration";
 import { Gauge } from "./Gauge";
@@ -110,8 +112,9 @@ export function SensorCards({ selectable = true }: { selectable?: boolean }) {
               {trend === 0 ? t("stable") : `${trend > 0 ? "▲" : "▼"} ${Math.abs(trend).toFixed(s.decimals)} ${s.unit} / 2 min`}
             </p>
             {r.anomaly && <p className="mt-1 text-xs text-crit">⚠ {t("anomalie simulée : {kind}", { kind: t(ANOMALY_LABEL[r.anomaly]) })}</p>}
-            <div className="mt-2">
+            <div className="fatigue-hide mt-2">
               <LineChart sensor={s} points={points} height={50} compact />
+
             </div>
           </>
         );
@@ -250,6 +253,11 @@ export function SimulateCard() {
         <button onClick={signals.toggleSound} aria-pressed={signals.soundOn} className={`btn ${signals.soundOn ? "border-sand bg-sand text-night" : ""}`}>
           {signals.soundOn ? <IconBell /> : <IconBellOff />} {signals.soundOn ? t("Bip activé") : t("Activer le bip")}
         </button>
+        {signals.voiceSupported && (
+          <button onClick={signals.toggleVoice} aria-pressed={signals.voiceOn} className={`btn ${signals.voiceOn ? "border-sand bg-sand text-night" : ""}`}>
+            <IconSpeaker /> {signals.voiceOn ? t("Consignes vocales activées") : t("Lire les consignes à voix haute")}
+          </button>
+        )}
         {signals.notifSupported && (
           <button onClick={signals.toggleNotif} aria-pressed={signals.notifOn} className={`btn ${signals.notifOn ? "border-sand bg-sand text-night" : ""}`}>
             <IconBell /> {signals.notifOn ? t("Notifications système activées") : t("Notifications système")}

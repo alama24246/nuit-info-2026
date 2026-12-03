@@ -45,7 +45,8 @@ export const viewport: Viewport = {
 
 // Applique le thème choisi AVANT le premier affichage (sinon flash de la mauvaise couleur).
 // Par défaut : préférence du système, sinon mode nuit.
-const themeScript = `try{var t=localStorage.getItem("namib-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;if(t==="light")document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#f4ecdd");var l=localStorage.getItem("namib-lang");if(l==="en"||l==="ar"){var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.classList.add("i18n-wait");setTimeout(function(){h.classList.remove("i18n-wait")},1500)}}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("namib-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;if(t==="light")document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#f4ecdd");if(localStorage.getItem("namib-fatigue")==="1")document.documentElement.classList.add("fatigue");var l=localStorage.getItem("namib-lang");
+if(l==="en"||l==="ar"){var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.classList.add("i18n-wait");setTimeout(function(){h.classList.remove("i18n-wait")},1500)}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
