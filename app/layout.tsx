@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow, Cairo, Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { Cursor } from "@/components/shell/Cursor";
+import { ServiceWorker } from "@/components/shell/ServiceWorker";
 import { TwinProvider } from "@/components/twin/TwinProvider";
 import { LangProvider } from "@/lib/i18n/LangProvider";
 import "./globals.css";
@@ -37,7 +38,11 @@ export const metadata: Metadata = {
   },
   description:
     "Assistance numérique d'un explorateur en conditions extrêmes : supervision en temps réel du bracelet connecté KUISEB, alertes et analyses. Nuit de l'Info 2026.",
+  // iPhone : icône et plein écran quand le site est ajouté à l'écran d'accueil
+  appleWebApp: { capable: true, title: "NAMIB·OS", statusBarStyle: "black-translucent" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
+
 
 export const viewport: Viewport = {
   themeColor: "#0f0b09",
@@ -59,6 +64,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TwinProvider>
             <AppShell>{children}</AppShell>
             <Cursor />
+            <ServiceWorker />
+
           </TwinProvider>
         </LangProvider>
 
