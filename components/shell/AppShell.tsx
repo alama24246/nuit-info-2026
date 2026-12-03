@@ -14,6 +14,7 @@ import { JuryButton, JuryTour } from "./JuryTour";
 import { LangSwitch } from "./LangSwitch";
 import { NAV, isActive } from "./nav";
 import { ThemeToggle } from "./ThemeToggle";
+import { Welcome } from "./Welcome";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -63,6 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <Toasts />
       <JuryTour />
+      <Welcome />
     </div>
   );
 }

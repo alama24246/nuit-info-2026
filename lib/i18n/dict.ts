@@ -649,6 +649,24 @@ const ROWS: [string, string, string][] = [
   ["Capteurs de chaleur, de cœur et de vent, liaison radio, application web", "Heat, heart and wind sensors, radio link, web app", "مستشعرات الحرارة والقلب والرياح، اتصال لاسلكي، تطبيق ويب"],
   ["Prototype imaginé en 2026 par des étudiants, pendant la Nuit de l'Info", "Prototype imagined in 2026 by students during the Nuit de l'Info", "نموذج أولي تخيّله طلاب سنة 2026 خلال ليلة المعلوميات"],
   ["Il a montré qu'un objet simple peut veiller sur une vie humaine là où personne ne peut venir aider.", "It showed that a simple object can watch over a human life where nobody can come to help.", "أثبت أن جهازًا بسيطًا يمكنه أن يسهر على حياة إنسان حيث لا يستطيع أحد أن يأتي للمساعدة."],
+  // ---------- accueil + aides (comprendre sans explication) ----------
+  ["Musée des réussites de l'Humanité · Salle 12", "Museum of Humanity's Achievements · Room 12", "متحف إنجازات البشرية · القاعة 12"],
+  ["Le bracelet qui a ramené un explorateur vivant du désert", "The bracelet that brought an explorer back alive from the desert", "السوار الذي أعاد مستكشفًا حيًّا من الصحراء"],
+  ["En 2030, un explorateur traverse seul le désert du Namib. Ce site est le jumeau numérique de son bracelet : vous voyez en direct ce que le bracelet mesure, et comment il réagit au danger.", "In 2030, an explorer crosses the Namib desert alone. This site is the digital twin of his bracelet: you see live what the bracelet measures, and how it reacts to danger.", "في عام 2030، يعبر مستكشف صحراء ناميب وحده. هذا الموقع هو التوأم الرقمي لسواره: ترون مباشرة ما يقيسه السوار وكيف يتفاعل مع الخطر."],
+  ["1. Le bracelet mesure", "1. The bracelet measures", "1. السوار يقيس"],
+  ["Chaleur, température du corps, cœur, vent : une mesure chaque seconde.", "Heat, body temperature, heart, wind: one reading every second.", "الحرارة، حرارة الجسم، القلب، الرياح: قياس كل ثانية."],
+  ["2. Le site l'affiche en direct", "2. The site shows it live", "2. الموقع يعرضه مباشرة"],
+  ["Son jumeau numérique : une copie vivante du bracelet, à l'écran.", "Its digital twin: a living copy of the bracelet, on screen.", "توأمه الرقمي: نسخة حية من السوار على الشاشة."],
+  ["3. Il alerte en cas de danger", "3. It alerts on danger", "3. ينبّه عند الخطر"],
+  ["Une valeur dépasse la limite ? Alarme visuelle, son, voix et alerte enregistrée.", "A value goes over the limit? Visual alarm, sound, voice and a logged alert.", "قيمة تتجاوز الحد؟ إنذار مرئي، صوت، تعليمات صوتية وتنبيه مسجَّل."],
+  ["À essayer : le bouton rouge « Simuler un dépassement » sur le tableau de bord. Les mesures sont simulées, mais réalistes.", "Try it: the red “Simulate a breach” button on the dashboard. The readings are simulated, but realistic.", "جرّبوا: الزر الأحمر « محاكاة تجاوز العتبة » في لوحة القيادة. القياسات محاكاة لكنها واقعية."],
+  ["Visite guidée (2 min)", "Guided tour (2 min)", "جولة موجهة (دقيقتان)"],
+  ["Explorer seul", "Explore on my own", "الاستكشاف بمفردي"],
+  ["Ce que vit l'explorateur en ce moment : la scène change avec les mesures (soleil, chaleur, tempête).", "What the explorer is living right now: the scene changes with the readings (sun, heat, storm).", "ما يعيشه المستكشف الآن: يتغير المشهد مع القياسات (الشمس، الحرارة، العاصفة)."],
+  ["Le résumé du bracelet : tout va bien (vert), attention (orange) ou danger (rouge).", "The bracelet at a glance: all good (green), caution (orange) or danger (red).", "ملخص السوار: كل شيء جيد (أخضر)، انتباه (برتقالي) أو خطر (أحمر)."],
+  ["Chaque carte = un capteur du bracelet. La valeur change chaque seconde, la pastille dit si elle est normale ou dangereuse. La petite courbe montre son évolution récente.", "Each card = one sensor of the bracelet. The value changes every second, the badge tells whether it is normal or dangerous. The small curve shows its recent trend.", "كل بطاقة = مستشعر من السوار. تتغير القيمة كل ثانية، وتبيّن الشارة إن كانت عادية أو خطيرة. يُظهر المنحنى الصغير تطورها مؤخرًا."],
+  ["À vous de jouer : provoquez un danger et regardez le site réagir (alarme, son, alerte ci-contre).", "Your turn: trigger a danger and watch the site react (alarm, sound, alert alongside).", "دوركم: افتعلوا خطرًا وشاهدوا تفاعل الموقع (إنذار، صوت، تنبيه بجانبه)."],
+  ["C'est quoi ce site ?", "What is this site?", "ما هذا الموقع؟"],
 ];
 
 export const DICT: Record<string, { en: string; ar: string }> = Object.fromEntries(ROWS.map(([fr, en, ar]) => [fr, { en, ar }]));
