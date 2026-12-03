@@ -232,3 +232,57 @@ button:disabled { cursor: not-allowed; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- curseur « viseur radar » (components/shell/Cursor.tsx) ---------- */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor input[type="text"],
+html.custom-cursor input[type="number"],
+html.custom-cursor textarea,
+html.custom-cursor select {
+  cursor: auto !important;
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  color: var(--color-ember);
+  will-change: transform;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+}
+.cursor-ring > svg {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  filter: drop-shadow(0 0 4px rgb(255 122 47 / 0.6));
+}
+.cursor-ring[data-hot] > svg { transform: scale(1.55); }
+.cursor-ring[data-down] > svg { transform: scale(0.75); }
+.cursor-ring[data-hot][data-down] > svg { transform: scale(1.2); }
+.cursor-dot[data-alarm],
+.cursor-ring[data-alarm] { color: var(--color-crit); }
+.cursor-ring[data-alarm] > svg { animation: cursor-pulse 0.9s ease-in-out infinite; }
+.cursor-dot[data-out], .cursor-ring[data-out],
+.cursor-dot[data-hidden], .cursor-ring[data-hidden] { opacity: 0; }
+
+@keyframes cursor-spin { to { transform: rotate(360deg); } }
+.cursor-sweep { transform-origin: 24px 24px; animation: cursor-spin 6s linear infinite; }
+@keyframes cursor-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.35); }
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Chakra_Petch, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
+import { Cursor } from "@/components/shell/Cursor";
 import { TwinProvider } from "@/components/twin/TwinProvider";
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <TwinProvider>
           <AppShell>{children}</AppShell>
+          <Cursor />
         </TwinProvider>
       </body>
     </html>
