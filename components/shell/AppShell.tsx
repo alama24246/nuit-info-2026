@@ -10,6 +10,7 @@ import { DEVICE } from "@/lib/twin/config";
 import { STATUS_UI } from "@/lib/twin/ui";
 import { useLang } from "@/lib/i18n/LangProvider";
 import { FatigueToggle } from "./FatigueToggle";
+import { JuryButton, JuryTour } from "./JuryTour";
 import { LangSwitch } from "./LangSwitch";
 import { NAV, isActive } from "./nav";
 import { ThemeToggle } from "./ThemeToggle";
@@ -61,6 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       </div>
       <Toasts />
+      <JuryTour />
     </div>
   );
 }
@@ -160,7 +162,8 @@ function Header({ title, hint, onMenu }: { title: string; hint: string; onMenu: 
           <p className="hidden truncate text-sm text-sand-mute sm:block">{hint}</p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3" data-tour="options">
+          <JuryButton />
           <LangSwitch />
           <ThemeToggle />
           <div className="hidden text-end md:block">

@@ -11,12 +11,14 @@ import { Tr } from "@/components/ui/Tr";
 export default function Dashboard() {
   return (
     <div className="space-y-6">
-      <div className="fatigue-hide">
+      <div className="fatigue-hide" data-tour="scene">
         <DesertScene />
       </div>
 
       <div className="fatigue-full grid gap-6 xl:grid-cols-[1.25fr_1fr]">
-        <CockpitLive />
+        <div data-tour="cockpit">
+          <CockpitLive />
+        </div>
         <div className="fatigue-hide">
           <DevicePresentation />
         </div>
@@ -24,7 +26,7 @@ export default function Dashboard() {
 
       <AlertBanner />
 
-      <section>
+      <section data-tour="sensors">
         <div className="mb-3 flex items-end justify-between">
           <h2 className="font-display text-xl font-semibold"><Tr>Mesures en direct</Tr></h2>
           <Link href="/monitoring" className="flex items-center gap-1 text-sm text-sand-dim hover:text-ember">
