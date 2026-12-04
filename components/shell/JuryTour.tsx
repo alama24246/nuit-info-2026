@@ -24,15 +24,15 @@ type Step = {
 const STEPS: Step[] = [
   {
     tag: "Musée des réussites de l'Humanité · 2006 → 2046",
-    title: "Salle 12 · L'expédition Namib, 2030",
-    text: "Bienvenue dans notre musée de 2046. Cette salle expose une réussite de 2030 : le bracelet connecté qui a ramené vivant un explorateur seul dans le désert. Ici, le visiteur la revit en direct. Visite guidée en 5 étapes, une par critère du défi.",
+    title: "Salle « Les inventions qui ont sauvé des vies »",
+    text: "Objet exposé : NAMIB·OS, le bracelet connecté qui veillait sur les explorateurs seuls en milieu extrême (vers 2030). Cette visite vous montre comment il fonctionne, en 5 étapes, une par critère du défi.",
   },
   {
     target: "scene",
     tag: "1 · L'idée",
     points: "Pertinence · 5 pts",
-    title: "Une réussite de 2030 que le visiteur revit",
-    text: "Un explorateur seul, 121 jours dans le Namib : chaleur extrême, vent, fatigue. Son bracelet mesurait son corps et son environnement à sa place. Dans le musée, cette scène fait revivre l'expédition en direct : elle est pilotée par les mesures du bracelet.",
+    title: "Un explorateur seul, 121 jours dans le Namib",
+    text: "Chaleur extrême, vent, fatigue : sa vigilance baisse. Son bracelet mesure à sa place son corps et son environnement. Cette scène montre en direct ce qu'il vit : elle est pilotée par les vraies mesures du bracelet.",
   },
   {
     target: "sensors",
@@ -67,7 +67,7 @@ const STEPS: Step[] = [
   {
     tag: "Merci de votre visite",
     title: "Les 5 critères du défi, vus en direct",
-    text: "Vous pouvez maintenant explorer librement la salle : le musée et sa frise 2006 → 2046, Surveillance, Analyses, Alertes, Check-list de sortie, Télé-assistance.",
+    text: "Vous pouvez maintenant explorer librement : Surveillance, Analyses, Alertes, Check-list de sortie, Télé-assistance.",
   },
 ];
 
