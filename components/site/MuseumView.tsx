@@ -23,11 +23,11 @@ const TIMELINE: Event[] = [
     here: true,
   },
   { year: "2036", title: "Personne ne travaille plus seul dans la chaleur", text: "Les bracelets de veille protègent les ouvriers des chantiers et les agriculteurs.", future: true },
-  { year: "2046", title: "Ouverture du musée", text: "La salle 12 fait revivre le désert du Namib à toutes et tous, protégés par leur bracelet.", future: true },
+  { year: "2046", title: "Ouverture du musée", text: "Les réussites de 40 ans d'Humanité sont exposées, ouvertes à toutes et tous.", future: true },
 ];
 
 const ACTIVITIES = [
-  { href: "/", title: "Revivre l'expédition en direct", text: "Le cockpit de la salle : ce que mesure votre bracelet, et comment la salle vous protège." },
+  { href: "/", title: "Revivre l'expédition en direct", text: "Le cockpit du bracelet, avec ses vraies réactions : chaleur, tempête, alerte." },
   { href: "/sortie", title: "Préparer une sortie", text: "Comme l'explorateur : vérifier son sac, ses batteries et ses câbles avant de partir." },
   { href: "/assistance", title: "Tester sa vigilance", text: "Le test de réflexes que l'explorateur passait chaque jour, en 20 secondes." },
   { href: "/analytics", title: "Lire les données", text: "Courbes et statistiques sur 7 jours : comprendre le désert par les chiffres." },
@@ -53,7 +53,7 @@ export function MuseumView() {
           {t("Salle 12")} <span className="text-sand-mute">·</span> <span className="text-ember">{t("L'expédition Namib, 2030")}</span>
         </h2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-sand-dim">
-          {t("En 2030, un explorateur traverse seul le désert du Namib pendant 121 jours, et en revient vivant. Cette salle immersive recrée son désert : chaleur, vent, sable. Pour que chacun la vive sans danger, chaque visiteur porte un bracelet KUISEB qui veille sur lui et fait réagir la salle.")}
+          {t("En 2030, un explorateur traverse seul le désert du Namib pendant 121 jours. Il en revient vivant grâce à un bracelet qui veillait sur lui jour et nuit. Cette salle expose ce bracelet… et vous le fait vivre en direct.")}
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/" className="btn !border-ember !bg-ember !px-5 !py-3 text-base !text-night">
@@ -97,15 +97,15 @@ export function MuseumView() {
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         {/* cartel de l'œuvre, comme dans un vrai musée */}
         <section className="panel p-6">
-          <p className="eyebrow">{t("Cartel de la salle")}</p>
+          <p className="eyebrow">{t("Cartel de l'œuvre")}</p>
           <h2 className="mt-2 font-display text-2xl font-bold">NAMIB·OS & {t("bracelet KUISEB")}</h2>
           <dl className="mt-4 divide-y divide-line/60 text-sm">
             {[
-              ["Date", "2046 · expédition de 2030"],
-              ["Lieu", "Salle 12, Musée des réussites de l'Humanité"],
-              ["Matériaux", "Chauffage, souffleries, brumisateurs, bracelets connectés, application web"],
+              ["Date", "2030"],
+              ["Lieu", "Désert du Namib, Namibie"],
+              ["Matériaux", "Capteurs de chaleur, de cœur et de vent, liaison radio, application web"],
               ["Origine", "Prototype imaginé en 2026 par des étudiants, pendant la Nuit de l'Info"],
-              ["Pourquoi cette salle", "Pour faire ressentir une réussite humaine, pas seulement la raconter, sans mettre aucun visiteur en danger."],
+              ["Pourquoi il est exposé", "Il a montré qu'un objet simple peut veiller sur une vie humaine là où personne ne peut venir aider."],
             ].map(([k, v]) => (
               <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-3 py-2.5">
                 <dt className="text-sand-mute">{t(k)}</dt>

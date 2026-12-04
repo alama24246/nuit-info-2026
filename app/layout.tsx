@@ -33,11 +33,11 @@ const cairo = Cairo({
 
 export const metadata: Metadata = {
   title: {
-    default: "NAMIB·OS — Salle 12 immersive du musée",
+    default: "NAMIB·OS — Cockpit de l'explorateur",
     template: "%s · NAMIB·OS",
   },
   description:
-    "Musée des réussites de l'Humanité, salle 12 immersive « Le désert du Namib » : jumeau numérique du bracelet KUISEB porté par chaque visiteur, la salle réagit seule au danger. Nuit de l'Info 2026, défi Ctrl+Alt+Lab.",
+    "Assistance numérique d'un explorateur en conditions extrêmes : supervision en temps réel du bracelet connecté KUISEB, alertes et analyses. Nuit de l'Info 2026.",
   // iPhone : icône et plein écran quand le site est ajouté à l'écran d'accueil
   appleWebApp: { capable: true, title: "NAMIB·OS", statusBarStyle: "black-translucent" },
   icons: { apple: "/apple-touch-icon.png" },

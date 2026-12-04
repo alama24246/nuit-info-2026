@@ -83,7 +83,7 @@ export function DeviceView() {
         </Card>
         <Card title={t("Données")}>
           <p className="mb-4 text-sm text-sand-dim">
-            {t("Comme une vraie passerelle IoT, le jumeau expose ses mesures : export CSV pour le poste de sécurité du musée, ou API JSON pour d'autres applications.")}
+            {t("Comme une vraie passerelle IoT, le jumeau expose ses mesures : export CSV pour le QG, ou API JSON pour d'autres applications.")}
 
           </p>
           <DataExport />

@@ -24,36 +24,36 @@ type Step = {
 const STEPS: Step[] = [
   {
     tag: "Musée des réussites de l'Humanité · 2006 → 2046",
-    title: "Salle 12 · Le désert du Namib",
-    text: "Bienvenue dans notre musée de 2046. La salle 12 recrée le désert où un explorateur a survécu seul en 2030. Chaque visiteur y porte un bracelet connecté qui veille sur lui. Visite guidée en 5 étapes, une par critère du défi.",
+    title: "Salle 12 · L'expédition Namib, 2030",
+    text: "Bienvenue dans notre musée de 2046. Cette salle expose une réussite de 2030 : le bracelet connecté qui a ramené vivant un explorateur seul dans le désert. Ici, le visiteur la revit en direct. Visite guidée en 5 étapes, une par critère du défi.",
   },
   {
     target: "scene",
     tag: "1 · L'idée",
     points: "Pertinence · 5 pts",
-    title: "Un objet utile au musée",
-    text: "Chaleur, vent et sable recréés : l'expérience est forte, mais risquée pour un enfant ou une personne âgée. Le bracelet KUISEB mesure la salle et le corps de chaque visiteur, et la salle réagit seule au danger. Grâce à lui, le musée ouvre cette salle à toutes et tous. La scène montre ce que la salle recrée, en direct.",
+    title: "Une réussite de 2030 que le visiteur revit",
+    text: "Un explorateur seul, 121 jours dans le Namib : chaleur extrême, vent, fatigue. Son bracelet mesurait son corps et son environnement à sa place. Dans le musée, cette scène fait revivre l'expédition en direct : elle est pilotée par les mesures du bracelet.",
   },
   {
     target: "sensors",
     tag: "2 · Des données crédibles",
     points: "Crédibilité · 4 pts",
     title: "Pas du hasard : un vrai comportement de capteur",
-    text: "Chaque mesure suit un cycle jour/nuit (la salle rejoue l'heure de Namibie), une dérive lente et un petit bruit de capteur. Les seuils sont prudents pour le public : surchauffe dès 37,8 °C, salle limitée à 39 °C.",
+    text: "Chaque mesure suit un cycle jour/nuit (heure de Namibie), une dérive lente et un petit bruit de capteur. Le corps réagit à la chaleur. Les seuils viennent de repères santé (coup de chaleur à 39,5 °C).",
   },
   {
     target: "cockpit",
     tag: "3 · L'affichage en direct",
     points: "Affichage en direct · 4 pts",
     title: "Tout se met à jour seul, chaque seconde",
-    text: "Le verdict géant SÛR / VIGILANCE / DANGER se lit en une seconde, même de loin par un médiateur. Les chiffres, courbes et jauges bougent sans recharger la page.",
+    text: "Le verdict géant SÛR / VIGILANCE / DANGER se lit en une seconde, même épuisé. Les chiffres, courbes et jauges bougent sans recharger la page.",
   },
   {
     target: "scene",
     tag: "4 · La réaction au seuil",
     points: "Réaction au dépassement · 4 pts",
     title: "À vous : déclenchez une alerte",
-    text: "Cliquez ci-dessous et regardez : la chaleur monte, le verdict passe en DANGER, et la salle réagit seule (chauffage baissé, air frais), avec son, notification et journal… et l'explorateur de la scène court s'abriter.",
+    text: "Cliquez ci-dessous et regardez : la chaleur monte, le verdict passe en VIGILANCE puis en DANGER, avec consigne, son, notification et journal… et l'explorateur court s'abriter dans la tente.",
     action: "breach",
   },
   {
@@ -205,7 +205,7 @@ export function JuryTour() {
 
         {step === 0 && (
           <p className="mt-4 rounded-xl border border-line bg-night-2 p-3 font-mono text-xs leading-relaxed text-sand-dim">
-            {t("Cartel de l'œuvre")} — NAMIB·OS · {t("bracelet KUISEB et son cockpit")} · {t("salle immersive, 2046")} ·{" "}
+            {t("Cartel de l'œuvre")} — NAMIB·OS · {t("bracelet KUISEB et son cockpit")} · {t("vers 2030")} ·{" "}
             {t("Nuit de l'Info 2026, défi Ctrl+Alt+Lab")}
           </p>
         )}
