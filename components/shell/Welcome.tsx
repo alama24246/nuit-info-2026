@@ -12,9 +12,9 @@ const SEEN_KEY = "namib:welcome-seen";
 export const OPEN_WELCOME_EVENT = "namib:welcome";
 
 const STEPS = [
-  { Icon: IconWatch, title: "1. Le bracelet mesure", text: "Chaleur, température du corps, cœur, vent : une mesure chaque seconde." },
+  { Icon: IconWatch, title: "1. Le bracelet mesure", text: "La chaleur, le vent et l'air de la salle, le corps et le cœur du visiteur : chaque seconde." },
   { Icon: IconPulse, title: "2. Le site l'affiche en direct", text: "Son jumeau numérique : une copie vivante du bracelet, à l'écran." },
-  { Icon: IconSiren, title: "3. Il alerte en cas de danger", text: "Une valeur dépasse la limite ? Alarme visuelle, son, voix et alerte enregistrée." },
+  { Icon: IconSiren, title: "3. La salle réagit au danger", text: "Une valeur dépasse la limite ? Alarme, son, voix, et la salle baisse ses effets toute seule." },
 ];
 
 export function Welcome() {
@@ -59,10 +59,10 @@ export function Welcome() {
       <div className="panel relative max-h-[92vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8">
         <p className="eyebrow !text-ember">{t("Musée des réussites de l'Humanité · Salle 12")}</p>
         <h2 id="welcome-title" className="mt-3 font-display text-3xl leading-tight font-bold sm:text-4xl">
-          {t("Le bracelet qui a ramené un explorateur vivant du désert")}
+          {t("Revivre le désert du Namib, en toute sécurité")}
         </h2>
         <p className="mt-3 leading-relaxed text-sand-dim">
-          {t("En 2030, un explorateur traverse seul le désert du Namib. Ce site est le jumeau numérique de son bracelet : vous voyez en direct ce que le bracelet mesure, et comment il réagit au danger.")}
+          {t("En 2046, la salle 12 de notre musée recrée le désert où un explorateur a survécu seul en 2030 : chaleur, vent, sable. Chaque visiteur y porte un bracelet connecté. Ce site est son jumeau numérique : vous voyez en direct ce qu'il mesure, et comment la salle protège le visiteur.")}
         </p>
 
         <ol className="mt-6 grid gap-3 sm:grid-cols-3">

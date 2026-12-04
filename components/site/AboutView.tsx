@@ -9,7 +9,7 @@ const PILLARS = [
   {
     tag: "01",
     title: "Cockpit numérique",
-    text: "Un seul écran pour l'environnement, le corps et la mission, avec un verdict géant SÛR / VIGILANCE / DANGER lisible en une seconde, même épuisé.",
+    text: "Un seul écran pour la salle et le visiteur, avec un verdict géant SÛR / VIGILANCE / DANGER lisible en une seconde.",
     href: "/",
     done: true,
   },
@@ -50,17 +50,17 @@ export function AboutView() {
     <div className="space-y-10">
       <section className="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div>
-          <p className="eyebrow !text-ember">{t("Mission « Seul dans le Namib » · 121 jours en solitaire")}</p>
+          <p className="eyebrow !text-ember">{t("Musée des réussites de l'Humanité · Salle 12 immersive")}</p>
           <h2 className="mt-4 font-display text-4xl leading-[0.95] font-bold tracking-tight sm:text-6xl">
-            {t("Garde la tête dans la mission.")}
+            {t("Vivez le désert.")}
             <br />
-            <span className="text-ember">{t("On surveille le reste.")}</span>
+            <span className="text-ember">{t("On veille sur vous.")}</span>
           </h2>
         </div>
         <p className="text-lg leading-relaxed text-sand-dim">
-          {t("+70 °C au sol, air presque sec, fatigue extrême : la vigilance de l'explorateur baisse.")}{" "}
+          {t("Chaleur, vent et sable recréés : la salle 12 fait revivre l'expédition Namib de 2030.")}{" "}
           <strong className="text-sand">NAMIB·OS</strong>{" "}
-          {t("surveille son environnement et son corps grâce au bracelet connecté {device}, et l'alerte au bon moment avec des consignes simples.", { device: t(DEVICE.name) })}
+          {t("surveille la salle et chaque visiteur grâce au bracelet connecté {device}, et fait réagir la salle au bon moment.", { device: t(DEVICE.name) })}
         </p>
       </section>
 

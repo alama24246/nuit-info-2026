@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
         <footer className="border-t border-line/60 px-4 py-5 text-center text-xs text-sand-mute sm:px-8">
-          NAMIB·OS — {t("Nuit de l'Info 2026 · Musée des réussites de l'Humanité, salle 12 « L'expédition Namib, 2030 » · défi Ctrl+Alt+Lab · toutes les mesures sont simulées")}
+          NAMIB·OS — {t("Nuit de l'Info 2026 · Musée des réussites de l'Humanité, salle 12 immersive « Le désert du Namib » · défi Ctrl+Alt+Lab · toutes les mesures sont simulées")}
         </footer>
       </div>
       <Toasts />

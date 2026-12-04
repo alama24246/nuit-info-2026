@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 // Application installable (PWA) : icône sur l'écran d'accueil, plein écran comme une vraie app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NAMIB·OS — Cockpit de l'explorateur",
+    name: "NAMIB·OS — Salle 12 immersive du musée",
     short_name: "NAMIB·OS",
-    description: "Assistance numérique d'un explorateur en conditions extrêmes : cockpit, check-list de sortie, télé-assistance.",
+    description: "Salle 12 immersive du Musée des réussites de l'Humanité : le bracelet KUISEB veille sur chaque visiteur.",
     lang: "fr",
     start_url: "/",
     scope: "/",

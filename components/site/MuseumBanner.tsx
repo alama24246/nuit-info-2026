@@ -14,7 +14,7 @@ export function MuseumBanner() {
       <p className="min-w-0 flex-1 text-sm">
         <strong className="font-display">{t("Musée 2046 · Salle 12")}</strong>{" "}
         <span className="text-sand-dim">
-          {t("Vous revivez en direct l'expédition Namib (2030), avec les mesures du bracelet KUISEB.")}
+          {t("Salle immersive : chaque visiteur porte le bracelet KUISEB, qui fait réagir la salle en cas de danger.")}
         </span>
       </p>
       <button

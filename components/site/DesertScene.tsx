@@ -84,10 +84,10 @@ export function DesertScene() {
   const target = danger ? TENT_X + 4 : PATROL[step % PATROL.length];
   const prev = PATROL[(step + PATROL.length - 1) % PATROL.length];
   const facingLeft = target < prev || danger;
-  const haze = Math.max(0, Math.min(14, (air - 36) * 1.4)); // mirage : plus il fait chaud, plus l'horizon ondule
-  const storm = Math.max(0, Math.min(1, (wind - 22) / 38)); // 0 = calme, 1 = tempête de sable
+  const haze = Math.max(0, Math.min(14, (air - 31) * 1.6)); // mirage : plus il fait chaud, plus l'horizon ondule
+  const storm = Math.max(0, Math.min(1, (wind - 15) / 25)); // 0 = calme, 1 = tempête de sable
   const grains = Math.round(18 + storm * 110);
-  const sweating = body >= 38 || air >= 42;
+  const sweating = body >= 37.8 || air >= 37;
 
   const story = danger
     ? t("Danger : il court s'abriter sous la tente et attend la consigne.")
@@ -147,7 +147,7 @@ export function DesertScene() {
         {/* soleil ou lune */}
         {sun.up && sky.night < 1 && (
           <g style={{ transform: `translate(${sun.x}px, ${sun.y}px)`, transition: "transform 2s" }}>
-            <circle r="90" fill="url(#ds-sun)" opacity={0.55 + Math.min(0.4, Math.max(0, air - 35) / 25)} />
+            <circle r="90" fill="url(#ds-sun)" opacity={0.55 + Math.min(0.4, Math.max(0, air - 29) / 12)} />
             <circle r="26" fill="#fff3c4" />
           </g>
         )}
